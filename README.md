@@ -12,7 +12,7 @@ npm test         # 가사 데이터 형식 검사
 npm run build    # dist/ 에 정적 빌드
 ```
 
-Cloudflare Pages: 빌드 명령 `npm run build`, 출력 디렉터리 `dist`. (`public/_redirects`가 포함되어 있습니다.)
+Cloudflare Workers: 빌드 명령 `npm run build`, 배포 명령 `npx wrangler deploy` (설정은 `wrangler.jsonc`). Cloudflare Pages로 올릴 때는 빌드 명령 `npm run build`, 출력 디렉터리 `dist`.
 
 ## 기능
 
