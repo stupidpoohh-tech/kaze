@@ -1,3 +1,4 @@
+import { premaSongs } from "./songs/prema";
 import type { Album, Song } from "./types";
 import { matsuri } from "./songs/matsuri";
 import { kirari } from "./songs/kirari";
@@ -51,17 +52,7 @@ export const albums: Album[] = [
   {
     id: "prema",
     title: "3집 · Prema",
-    songs: [
-      todo("prema-01", "Casket Girl"),
-      todo("prema-02", "I Need U Back"),
-      todo("prema-03", "Hachikō"),
-      todo("prema-04", "Love Like This"),
-      todo("prema-05", "Prema"),
-      todo("prema-06", "It Ain't Over"),
-      todo("prema-07", "You"),
-      todo("prema-08", "Okay, Goodbye"),
-      todo("prema-09", "Forever Young"),
-    ],
+    songs: premaSongs,
   },
   {
     id: "pre-prema",

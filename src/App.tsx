@@ -152,6 +152,7 @@ export default function App() {
             ))}
           <LyricLine
             line={line}
+            originalOnly={song.format === "lyrics-only"}
             display={display}
             writing={writing}
             tool={tool}

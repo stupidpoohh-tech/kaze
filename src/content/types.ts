@@ -17,6 +17,8 @@ export interface Album {
 
 /** 곡 하나. */
 export interface Song {
+  /** Original-only lyrics have no study annotations or translation. */
+  format?: "lyrics-only";
   /** 고정 ID. URL(#/songs/<id>)과 필기 저장 키에 쓰이므로 한 번 정하면 바꾸지 않습니다. */
   id: string;
   title: string;

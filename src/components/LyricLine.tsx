@@ -14,6 +14,7 @@ export interface Display {
 
 interface Props {
   line: Line;
+  originalOnly?: boolean;
   display: Display;
   writing: boolean;
   tool: Tool;
@@ -62,7 +63,7 @@ function WordText({ form }: { form: string }) {
 }
 
 export const LyricLine = memo(function LyricLine({
-  line, display, writing, tool, strokes, selectedWord, highlight, onWord, onAddStroke, onRemoveStrokes,
+  line, originalOnly = false, display, writing, tool, strokes, selectedWord, highlight, onWord, onAddStroke, onRemoveStrokes,
 }: Props) {
   const zoneRef = useRef<HTMLDivElement>(null);
   const chunks = useMemo(() => chunkTokens(line.tokens), [line.tokens]);
@@ -74,7 +75,7 @@ export const LyricLine = memo(function LyricLine({
   return (
     <section className="line" data-line={line.id}>
       <div className="line__zone" ref={zoneRef}>
-        <p className={`jp ${display.furigana ? "jp--furigana" : ""}`} lang="ja">
+        <p className={`jp ${originalOnly ? "jp--original" : ""} ${display.furigana ? "jp--furigana" : ""}`} lang={originalOnly ? undefined : "ja"}>
           {chunks.map((chunk, ci) => (
             <Fragment key={ci}>
             {ci > 0 && <wbr />}
@@ -132,10 +133,10 @@ export const LyricLine = memo(function LyricLine({
           onRemove={(ids) => onRemoveStrokes(line.id, ids)}
         />
       </div>
-      {(display.pronunciation || display.translation) && (
+      {((display.pronunciation && line.pronunciation) || (display.translation && line.translation)) && (
         <div className="line__aux">
-          {display.pronunciation && <p className="pron">{line.pronunciation}</p>}
-          {display.translation && <p className="trans">{line.translation}</p>}
+          {display.pronunciation && line.pronunciation && <p className="pron">{line.pronunciation}</p>}
+          {display.translation && line.translation && <p className="trans">{line.translation}</p>}
         </div>
       )}
     </section>
