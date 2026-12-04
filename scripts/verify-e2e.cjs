@@ -121,7 +121,7 @@ const check = (name, ok, info = '') => { results.push({ name, ok, info }); conso
   check('D. 필기 모드에서 획 그리기 → 팝오버 안 열림', (await pop.count()) === 0);
   const strokeBox = async (line) => page.locator(`.line[data-line="${line}"] .ink path[data-stroke]`).first().boundingBox();
   const centerIn = (s, w) => { const cx = s.x + s.width / 2, cy = s.y + s.height / 2; return cx > w.x && cx < w.x + w.width && cy > w.y && cy < w.y + w.height; };
-  check('4. 窓 획 생성, 연결 단어=mado', (await page.locator('.line[data-line="l01"] .ink path[data-anchor="mado"]').count()) === 1);
+  check('4. 窓 획 생성, 연결 단어=mado', (await page.locator('.line[data-line="l01"] .ink path[data-stroke-anchor="mado"]').count()) === 1);
   await tog('히라가나').click(); await tog('번역').click();
   await page.waitForTimeout(100);
   const s4 = await strokeBox('l01'), w4 = await box(word('l01', 'mado'));
@@ -131,7 +131,7 @@ const check = (name, ok, info = '') => { results.push({ name, ok, info }); conso
   // 5. 긴 소절 뒤쪽 단어
   const yb = await box(word('l03', 'yonda'));
   await drawCircle(yb, 4);
-  const anchor5 = await page.locator('.line[data-line="l03"] .ink path[data-stroke]').first().getAttribute('data-anchor');
+  const anchor5 = await page.locator('.line[data-line="l03"] .ink path[data-stroke]').first().getAttribute("data-stroke-anchor");
   check('5. 読んだ 획의 연결 단어', anchor5 === 'yonda', anchor5);
   await page.screenshot({ path: `${OUT}/07-long-390.png` });
   for (const w of [320, 600, 1024, 390]) {

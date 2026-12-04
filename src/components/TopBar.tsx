@@ -12,6 +12,7 @@ interface Props {
   onMode: (m: Mode) => void;
   onDisplay: (key: keyof Display) => void;
   onSong: (id: string) => void;
+  onImport: () => void;
 }
 
 const TOGGLES: { key: keyof Display; label: string }[] = [
@@ -21,7 +22,7 @@ const TOGGLES: { key: keyof Display; label: string }[] = [
 ];
 
 export const TopBar = forwardRef<HTMLElement, Props>(function TopBar(
-  { song, songs, mode, display, onMode, onDisplay, onSong },
+  { song, songs, mode, display, onMode, onDisplay, onSong, onImport },
   ref,
 ) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -77,6 +78,18 @@ export const TopBar = forwardRef<HTMLElement, Props>(function TopBar(
                   </button>
                 </li>
               ))}
+              <li>
+                <button
+                  type="button"
+                  className="song-menu__import"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onImport();
+                  }}
+                >
+                  ＋ 가사 자료 가져오기
+                </button>
+              </li>
             </ul>
           )}
         </div>

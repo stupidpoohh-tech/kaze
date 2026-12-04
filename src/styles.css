@@ -209,6 +209,7 @@ button { font: inherit; color: inherit; }
 .word--span { background: var(--accent-faint); }
 .word--selected { background: var(--accent-soft); }
 .chunk { white-space: nowrap; }
+.chunk--flow { white-space: normal; }
 
 .line__aux { padding: 0 0 6px; }
 .pron,
@@ -358,3 +359,71 @@ button { font: inherit; color: inherit; }
 .grammar-note + .grammar-note { margin-top: 10px; }
 .grammar-note__target { margin: 0; font-family: var(--font-jp-small), var(--font-ko); font-weight: 500; font-size: 14px; }
 .grammar-note__text { margin: 2px 0 0; font-size: 14px; line-height: 1.55; color: #3b3731; }
+
+/* ───────── 가져오기 ───────── */
+.song-menu__import {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border: 0;
+  border-top: 1px solid var(--hair);
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 12px 16px;
+  background: rgba(29, 27, 24, 0.35);
+  overflow-y: auto;
+}
+.dialog {
+  width: min(640px, 100%);
+  padding: 16px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(40, 32, 20, 0.2);
+}
+.dialog__head { display: flex; justify-content: space-between; align-items: center; }
+.dialog h2 { margin: 0; font-size: 18px; }
+.dialog h3 { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+.dialog__close { border: 0; background: none; font-size: 18px; padding: 6px; cursor: pointer; color: var(--muted); }
+.dialog__note { margin: 8px 0 10px; font-size: 14px; line-height: 1.55; color: var(--muted); word-break: keep-all; }
+.dialog__source {
+  width: 100%;
+  min-height: 180px;
+  padding: 10px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  resize: vertical;
+}
+.dialog__row, .dialog__actions { display: flex; gap: 8px; margin-top: 8px; }
+.dialog__actions { justify-content: flex-end; }
+.dialog__preview { margin-top: 10px; font-size: 14px; }
+.dialog__preview p { margin: 0; }
+.dialog__warnings { margin-top: 6px; color: #7a5a12; }
+.dialog__warnings ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.5; }
+.dialog__warn { color: #a3361b; font-size: 14px; }
+.dialog__saved { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.dialog__saved ul { list-style: none; margin: 0; padding: 0; }
+.dialog__saved li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 14px; }
+.btn {
+  padding: 8px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn--primary:disabled { opacity: 0.4; cursor: default; }
+.btn--small { padding: 4px 10px; font-size: 13px; }
+.grammar-note__title { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: var(--text); }

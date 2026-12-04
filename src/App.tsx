@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { findSong, songs } from "./content";
+import { ImportDialog } from "./components/ImportDialog";
+import { deleteUserSong, saveUserSong, useAllSongs } from "./content/userSongs";
 import { isWord } from "./content/types";
 import { LyricLine } from "./components/LyricLine";
 import type { Display } from "./components/LyricLine";
@@ -11,6 +12,7 @@ import type { Tool } from "./ink/InkLayer";
 import { useSongInk } from "./ink/store";
 
 const DISPLAY_KEY = "kaze:display:v1";
+const LAST_SONG_KEY = "kaze:last-song:v1";
 const songIdFromHash = () => /^#\/songs\/([^/?#]+)/.exec(location.hash)?.[1];
 
 function loadDisplay(): Display {
@@ -24,8 +26,16 @@ function loadDisplay(): Display {
 interface Selection { lineId: string; wordId: string }
 
 export default function App() {
-  const [songId, setSongId] = useState(() => findSong(songIdFromHash()).id);
+  const { all: songs, userIds } = useAllSongs();
+  const findSong = (id: string | null | undefined) => songs.find((s) => s.id === id) ?? songs[0];
+  const [songId, setSongId] = useState(
+    () => songIdFromHash() ?? localStorage.getItem(LAST_SONG_KEY) ?? songs[0].id,
+  );
   const song = findSong(songId);
+  const [importOpen, setImportOpen] = useState(false);
+  useEffect(() => {
+    try { localStorage.setItem(LAST_SONG_KEY, song.id); } catch { /* 무시 */ }
+  }, [song.id]);
   const [mode, setMode] = useState<Mode>("read");
   const [tool, setTool] = useState<Tool>("pen");
   const [display, setDisplay] = useState<Display>(loadDisplay);
@@ -39,7 +49,10 @@ export default function App() {
 
   // 주소(#/songs/<id>)와 곡 선택을 맞춥니다.
   useEffect(() => {
-    const onHash = () => setSongId(findSong(songIdFromHash()).id);
+    const onHash = () => {
+      const id = songIdFromHash();
+      if (id) setSongId(id);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -143,6 +156,7 @@ export default function App() {
         onMode={changeMode}
         onDisplay={toggleDisplay}
         onSong={selectSong}
+        onImport={() => setImportOpen(true)}
       />
       <main className="sheet" aria-label={`${song.title} 가사`}>
         {song.lines.map((line) => (
@@ -163,6 +177,18 @@ export default function App() {
         {writing && <p className="sheet__hint">오른쪽 여백이나 소절 사이를 끌면 스크롤됩니다. 가사 위에서는 두 손가락으로도 스크롤할 수 있습니다.</p>}
       </main>
       {writing && <WriteBar ref={footerRef} tool={tool} canUndo={canUndo} onTool={setTool} onUndo={undo} onStep={step} />}
+      {importOpen && (
+        <ImportDialog
+          userSongs={songs.filter((s) => userIds.has(s.id))}
+          onClose={() => setImportOpen(false)}
+          onSave={(source) => {
+            const saved = saveUserSong(source);
+            setImportOpen(false);
+            selectSong(saved.id);
+          }}
+          onDelete={(id) => deleteUserSong(id)}
+        />
+      )}
       {selection && !writing && (
         <WordPopover
           key={`${selection.line.id}/${selection.word.id}`}

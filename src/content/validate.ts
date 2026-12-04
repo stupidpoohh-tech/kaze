@@ -1,5 +1,5 @@
 import type { Song } from "./types";
-import { isWord } from "./types";
+import { isPlain, isWord } from "./types";
 import { hasBareKanji, parseForm } from "./furigana";
 
 /** 콘텐츠 입력 실수를 찾아 메시지 목록으로 돌려줍니다. 빈 배열이면 정상입니다. */
@@ -16,6 +16,11 @@ export function validateSongs(songs: Song[]): string[] {
       lineIds.add(line.id);
       const wordIds = new Set<string>();
       for (const t of line.tokens) {
+        if (isPlain(t)) {
+          if (wordIds.has(t.id)) errors.push(`${at}: 조각 ID 중복 ${t.id}`);
+          wordIds.add(t.id);
+          continue;
+        }
         if (!isWord(t)) continue;
         if (wordIds.has(t.id)) errors.push(`${at}: 단어 ID 중복 ${t.id}`);
         wordIds.add(t.id);

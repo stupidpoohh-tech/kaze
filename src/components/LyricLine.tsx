@@ -1,6 +1,6 @@
 import { Fragment, memo, useMemo, useRef } from "react";
-import type { Line, Token, Word } from "../content/types";
-import { isWord } from "../content/types";
+import type { Line, Token } from "../content/types";
+import { isPlain, isWord } from "../content/types";
 import { parseForm, surface } from "../content/furigana";
 import { InkLayer } from "../ink/InkLayer";
 import type { Tool } from "../ink/InkLayer";
@@ -31,19 +31,23 @@ interface Props {
  */
 function chunkTokens(tokens: Token[]): Token[][] {
   const out: Token[][] = [];
+  const short = (text: string) => text.length <= 2 && /^[\u3041-\u309f、。！？!?,.)）」』]+$/.test(text);
   for (const t of tokens) {
-    const attach =
-      out.length > 0 && (!isWord(t) || (t.form.length <= 2 && /^[\u3041-\u309f]+$/.test(t.form)));
+    const text = isWord(t) ? t.form : isPlain(t) ? surface(t.plain) : t.punct;
+    const attach = out.length > 0 && (("punct" in t && !/\s/.test(text)) || short(text));
     if (attach) out[out.length - 1].push(t);
     else out.push([t]);
   }
   return out;
 }
 
-function WordText({ word }: { word: Word }) {
+/** 공백이 든 긴 조각은 그 안에서도 줄을 바꿀 수 있게 합니다. */
+const flows = (chunk: Token[]) => chunk.some((t) => isPlain(t) && /\s/.test(surface(t.plain)));
+
+function WordText({ form }: { form: string }) {
   return (
     <>
-      {parseForm(word.form).map((seg, i) =>
+      {parseForm(form).map((seg, i) =>
         seg.rt ? (
           <ruby key={i}>
             {seg.text}
@@ -74,8 +78,14 @@ export const LyricLine = memo(function LyricLine({
           {chunks.map((chunk, ci) => (
             <Fragment key={ci}>
             {ci > 0 && <wbr />}
-            <span className="chunk">
+            <span className={flows(chunk) ? "chunk chunk--flow" : "chunk"}>
               {chunk.map((t, i) => {
+                if (isPlain(t))
+                  return (
+                    <span key={t.id} className="plain" data-anchor={t.id}>
+                      <WordText form={t.plain} />
+                    </span>
+                  );
                 if (!isWord(t)) return <span key={`p${i}`} className="punct">{t.punct}</span>;
                 const cls = [
                   "word",
@@ -88,6 +98,7 @@ export const LyricLine = memo(function LyricLine({
                     key={t.id}
                     className={cls}
                     data-word={t.id}
+                    data-anchor={t.id}
                     role="button"
                     tabIndex={writing ? -1 : 0}
                     aria-label={surface(t.form)}
@@ -99,7 +110,7 @@ export const LyricLine = memo(function LyricLine({
                       }
                     }}
                   >
-                    <WordText word={t} />
+                    <WordText form={t.form} />
                   </span>
                 );
               })}

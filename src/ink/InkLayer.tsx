@@ -170,7 +170,7 @@ export function InkLayer({ zoneRef, strokes, writing, tool, onAdd, onRemove }: P
         <path
           key={s.id}
           data-stroke={s.id}
-          data-anchor={s.anchor}
+          data-stroke-anchor={s.anchor}
           d={pathOf(toScreen(s))}
           strokeWidth={s.w * em}
           className={erasing.has(s.id) ? "ink__stroke ink__stroke--erasing" : "ink__stroke"}

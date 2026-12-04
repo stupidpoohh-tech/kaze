@@ -19,9 +19,9 @@ export function measure(zone: HTMLElement): Layout {
   const text = zone.querySelector<HTMLElement>(".jp") ?? zone;
   const em = parseFloat(getComputedStyle(text).fontSize) || 24;
   const words = new Map<string, WordBox>();
-  zone.querySelectorAll<HTMLElement>("[data-word]").forEach((el) => {
+  zone.querySelectorAll<HTMLElement>("[data-anchor]").forEach((el) => {
     const r = el.getBoundingClientRect();
-    const id = el.dataset.word!;
+    const id = el.dataset.anchor!;
     words.set(id, { id, x: r.left - z.left, y: r.top - z.top, w: r.width, h: r.height });
   });
   return { em, words };

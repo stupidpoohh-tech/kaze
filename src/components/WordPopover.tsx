@@ -95,6 +95,7 @@ export function WordPopover({ word, grammar, anchor, grammarOpen, onToggleGramma
             grammar.map((g) => (
               <div className="grammar-note" key={g.id}>
                 <p className="grammar-note__target" lang="ja">{g.target}</p>
+                {g.title && <p className="grammar-note__title">{g.title}</p>}
                 <p className="grammar-note__text">{g.explanation}</p>
               </div>
             ))}

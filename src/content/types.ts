@@ -29,7 +29,7 @@ export interface Line {
   grammar?: GrammarNote[];
 }
 
-export type Token = Word | Punct;
+export type Token = Word | Punct | Plain;
 
 /** 누를 수 있는 단어. 활용형은 활용된 형태 전체를 한 단어로 입력합니다(예: 読んだ). */
 export interface Word {
@@ -57,6 +57,16 @@ export interface Punct {
   punct: string;
 }
 
+/**
+ * 누를 수 없는 원문 조각(가져오기에서 단어로 지정되지 않은 부분).
+ * plain은 Word.form과 같은 {한자|읽기} 표기를 씁니다.
+ */
+export interface Plain {
+  /** 소절 안에서 고유한 고정 ID(필기 연결용). */
+  id: string;
+  plain: string;
+}
+
 /** 문법 설명 하나. */
 export interface GrammarNote {
   /** 소절 안에서 고유한 ID. */
@@ -67,8 +77,11 @@ export interface GrammarNote {
   target: string;
   /** 설명을 펼쳤을 때 원문에서 함께 옅게 강조할 단어 ID 목록(선택). 여러 단어에 걸친 구절에 씁니다. */
   span?: string[];
+  /** 짧은 문법 제목(선택. 예: "～たい는 '~하고 싶다'"). */
+  title?: string;
   /** 초급자용 한국어 설명 한두 문장. */
   explanation: string;
 }
 
 export const isWord = (t: Token): t is Word => "form" in t;
+export const isPlain = (t: Token): t is Plain => "plain" in t;
