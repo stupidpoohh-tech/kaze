@@ -2,6 +2,9 @@ import type { Album, Song } from "./types";
 
 const normalize = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase().replace(/[’']/g, "").replace(/\s+/g, " ").trim();
 const aliases: Record<string, string> = {
+  "hehn-01": "난난 nannan nan-nan なんなん",
+  "hehn-02": "모오 에에와 모오에에와 mo eh wa moehwa",
+  "hehn-03": "야사시사 yasashisa やさしさ",
   "hehn-08": "시누노가 이이와 시누노가이이와 shinunoga e-wa shinunoga e wa しぬのがいいわ",
   kirari: "kirari 키라리", "lasa-02": "matsuri 마츠리",
   "prema-01": "캐스킷 걸", "prema-02": "아이 니드 유 백",

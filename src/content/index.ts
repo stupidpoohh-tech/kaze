@@ -1,3 +1,6 @@
+import { yasashisa } from "./songs/yasashisa";
+import { moehwa } from "./songs/moehwa";
+import { nannan } from "./songs/nannan";
 import { shinunoga } from "./songs/shinunoga";
 import { premaSongs } from "./songs/prema";
 import type { Album, Song } from "./types";
@@ -20,9 +23,9 @@ export const albums: Album[] = [
     id: "help-ever-hurt-never",
     title: "1집 · HELP EVER HURT NEVER",
     songs: [
-      todo("hehn-01", "何なんw"),
-      todo("hehn-02", "もうええわ"),
-      todo("hehn-03", "優しさ"),
+      nannan,
+      moehwa,
+      yasashisa,
       todo("hehn-04", "キリがないから"),
       todo("hehn-05", "罪の香り"),
       todo("hehn-06", "調子のっちゃって"),
