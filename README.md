@@ -53,7 +53,28 @@ Cloudflare Workers: 빌드 명령 `npm run build`, 배포 명령 `npx wrangler d
 
 ## 곡 추가하기 (코드에 직접 넣기)
 
-1. `src/content/songs/sample-reading.ts`를 복사해 `src/content/songs/<곡-id>.ts`를 만듭니다.
+1. `src/content/songs/<곡-id>.ts`를 만듭니다. 형식은 `src/content/types.ts`를 따르며, 최소 형태는 다음과 같습니다.
+   ```ts
+   import type { Song } from "../types";
+   export const mySong: Song = {
+     id: "hehn-09",            // index.ts의 todo(...)에 적힌 ID 그대로
+     title: "곡 제목",
+     lines: [
+       {
+         id: "l01",
+         tokens: [
+           { id: "mado", form: "{窓|まど}", meaning: "창문" },
+           { id: "wo", form: "を", meaning: "~을/를" },
+           { id: "aketa", form: "{開|あ}けた", base: "開ける", meaning: "열었다" },
+           { punct: "。" },
+         ],
+         pronunciation: "마도오 아케타.",
+         translation: "창문을 열었다.",
+         grammar: [{ id: "g1", triggers: ["aketa"], target: "〜た", explanation: "과거를 나타냅니다." }],
+       },
+     ],
+   };
+   ```
 2. `id`, `title`, `album`을 바꾸고 `lines`에 소절을 곡 순서대로 넣습니다.
    - 소절 `id`는 등장 위치마다 다르게(`l01`, `l02` …). 반복 후렴도 등장할 때마다 새 소절·새 ID로 넣습니다.
    - 단어 `form`에는 원문을 한 번만 쓰고, 한자 구간만 `{한자|읽기}`로 감쌉니다: `{読|よ}んだ`, `{手|て}{紙|がみ}`, `{昨日|きのう}`.
@@ -79,4 +100,4 @@ src/ink/                       필기 레이어, 좌표 계산, 저장
 
 ## 브라우저 검증
 
-`npm run build && npm run preview` 후 다른 터미널에서 `node scripts/verify-e2e.cjs`(학습 화면), `node scripts/verify-import.cjs`(가져오기)를 실행하면 휴대폰 폭(390px) 기준 주요 흐름을 Playwright(Chromium)로 확인하고 `test-results/shots/`에 스크린샷을 남깁니다. (Playwright가 설치되어 있어야 합니다.)
+`npm run build && npm run preview` 후 다른 터미널에서 `node scripts/verify-e2e.cjs`(학습 화면, 시험 자료 `src/content/fixtures/e2e-sample.md`를 가져와 확인), `node scripts/verify-import.cjs`(가져오기)를 실행하면 휴대폰 폭(390px) 기준 주요 흐름을 Playwright(Chromium)로 확인하고 `test-results/shots/`에 스크린샷을 남깁니다. (Playwright가 설치되어 있어야 합니다.)

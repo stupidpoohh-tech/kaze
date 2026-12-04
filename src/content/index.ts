@@ -6,7 +6,6 @@ import { premaSongs } from "./songs/prema";
 import type { Album, Song } from "./types";
 import { matsuri } from "./songs/matsuri";
 import { kirari } from "./songs/kirari";
-import { sampleReading } from "./songs/sample-reading";
 
 /**
  * 코드에 등록하는 곡 목록: 앨범 > 곡.
@@ -87,8 +86,6 @@ export const albums: Album[] = [
       todo("single-10", "You (feat. UMI)"),
     ],
   },
-  // 기능 확인용 예문. 필요 없으면 이 줄을 지워도 됩니다(검증 스크립트는 이 곡을 씁니다).
-  { id: "sample", title: "샘플", songs: [sampleReading] },
 ];
 
 /** 모든 등록 곡(앨범 이름·트랙 번호를 채운 상태). */

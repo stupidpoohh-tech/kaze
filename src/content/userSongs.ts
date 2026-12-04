@@ -114,7 +114,7 @@ export function useLibrary() {
       albums,
       all: albums.flatMap((a) => a.songs),
       userIds: new Set(user.map((s) => s.id)),
-      userAlbumNames: albums.map((a) => a.title).filter((t) => t !== NO_ALBUM && t !== "샘플"),
+      userAlbumNames: albums.map((a) => a.title).filter((t) => t !== NO_ALBUM),
     };
   }, [stored]);
 }

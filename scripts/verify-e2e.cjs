@@ -1,8 +1,11 @@
 // 학습 화면 검증(휴대폰 폭 390px, Chromium). 사용: npm run build && npm run preview 후 node scripts/verify-e2e.cjs
+// 시험 자료(src/content/fixtures/e2e-sample.md, 직접 작성한 예문)를 가져오기로 넣은 뒤 확인합니다.
 const { chromium } = require('playwright');
 const OUT = process.env.SHOTS_DIR || 'test-results/shots';
 require('fs').mkdirSync(OUT, { recursive: true });
-const URL = (process.env.APP_URL || 'http://localhost:4173/') + '#/songs/sample-reading';
+const URL = process.env.APP_URL || 'http://localhost:4173/';
+const MD = require('fs').readFileSync(require('path').join(__dirname, '../src/content/fixtures/e2e-sample.md'), 'utf8');
+const TEXT = { mado: '窓', aketa: '開けた', kaze: '風', moratta: 'もらった', yonda: '読んだ', sorosoro: 'そろそろ', ie: '家', ni: 'に', kaerou: '帰ろう' };
 let total = 0, fails = 0;
 const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${info}`); };
 
@@ -17,8 +20,16 @@ const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.evaluate(() => document.fonts.ready);
+  await page.locator('.song-picker__button').click();
+  await page.getByRole('button', { name: '＋ 가사 자료 가져오기' }).click();
+  await page.locator('.dialog__source').fill(MD);
+  await page.getByRole('button', { name: '저장하고 열기' }).click();
+  await page.waitForTimeout(200);
+  const SONG = decodeURIComponent(/#\/songs\/([^/?#]+)/.exec(page.url())[1]);
+  const INK_KEY = `kaze:ink:v1:${SONG}`;
 
-  const word = (line, id) => page.locator(`.line[data-line="${line}"] [data-word="${id}"]`);
+  const word = (line, id) => page.locator(`.line[data-line="${line}"] [data-text="${TEXT[id]}"]`);
+  const wid = (line, id) => word(line, id).getAttribute('data-word');
   const box = (loc) => loc.boundingBox();
   const pop = page.locator('.popover');
   const counts = () => page.evaluate(() => ({ pron: document.querySelectorAll('.pron').length, trans: document.querySelectorAll('.trans').length }));
@@ -28,11 +39,11 @@ const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(
   const fab = page.locator('.pen-fab');
 
   // 표시: 히라가나·번역 상시, 한글 발음만 토글
-  check('첫 화면: 샘플 제목', (await page.locator('.song-picker__title').textContent()) === '읽기 연습용 샘플');
+  check('시험 자료 열림', (await page.locator('.song-picker__title').textContent()) === '읽기 연습');
   check('히라가나 상시 표시', (await page.evaluate(() => getComputedStyle(document.querySelector('.jp rt')).visibility)) === 'visible');
   check('번역 상시 표시, 발음은 꺼짐', JSON.stringify(await counts()) === '{"pron":0,"trans":5}');
   check('히라가나·번역 토글 없음', (await page.getByRole('button', { name: '히라가나', exact: true }).count()) === 0 && (await page.getByRole('button', { name: '번역', exact: true }).count()) === 0);
-  check('읽기/필기 토글 없음', (await page.getByRole('radio').count()) === 0);
+  check('읽기/필기 토글 없음', (await page.getByRole('radio', { name: '필기' }).count()) === 0);
   const yondaRuby = await word('l03', 'yonda').evaluate((el) => [...el.querySelectorAll('ruby')].map((r) => r.firstChild.textContent + ':' + r.querySelector('rt').textContent).join(','));
   check('読んだ 후리가나는 読→よ 하나', yondaRuby === '読:よ', yondaRuby);
   check('히라가나 단어에는 후리가나 없음', (await word('l04', 'sorosoro').evaluate((el) => el.querySelectorAll('rt').length)) === 0);
@@ -75,8 +86,8 @@ const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(
   await page.screenshot({ path: `${OUT}/04-kaerou-grammar.png` });
   await word('l04', 'ni').click();
   const gn = await pop.innerText();
-  const spanned = await page.locator('.line[data-line="l04"] .word--span').evaluateAll((els) => els.map((e) => e.dataset.word));
-  check('に → 家に帰る + 구절 강조', gn.includes('家に帰る') && gn.includes('목적지') && spanned.includes('ie') && spanned.includes('kaerou'), spanned.join(','));
+  const spanned = await page.locator('.line[data-line="l04"] .word--span').evaluateAll((els) => els.map((e) => e.dataset.text));
+  check('に → 家に帰る + 구절 강조', gn.includes('家に帰る') && gn.includes('목적지') && spanned.includes('家') && spanned.includes('帰ろう'), spanned.join(','));
   await page.keyboard.press('Escape');
   check('Esc로 닫힘', (await pop.count()) === 0);
   await word('l03', 'moratta').click();
@@ -97,7 +108,7 @@ const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(
   };
   await drawCircle(await box(word('l01', 'mado')));
   check('필기 중 획 그려도 팝오버 안 열림', (await pop.count()) === 0);
-  check('窓 획 연결 단어=mado', (await page.locator('.line[data-line="l01"] .ink path[data-stroke-anchor="mado"]').count()) === 1);
+  check('窓 획 연결 단어=窓', (await page.locator(`.line[data-line="l01"] .ink path[data-stroke-anchor="${await wid('l01', 'mado')}"]`).count()) === 1);
   check('필기 모드에서 문법 점선 숨김', (await word('l04', 'kaerou').evaluate((el) => getComputedStyle(el).textDecorationLine)) === 'none');
   await page.getByRole('button', { name: '한글 발음', exact: true }).click();
   await page.waitForTimeout(100);
@@ -107,7 +118,7 @@ const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(
 
   // 긴 소절 + 화면 폭
   await drawCircle(await box(word('l03', 'yonda')), 4);
-  check('読んだ 획 연결', (await strokes('l03').first().getAttribute('data-stroke-anchor')) === 'yonda');
+  check('読んだ 획 연결', (await strokes('l03').first().getAttribute('data-stroke-anchor')) === (await wid('l03', 'yonda')));
   for (const w of [320, 600, 1024, 390]) {
     await page.setViewportSize({ width: w, height: 844 });
     await page.waitForTimeout(200);
@@ -116,7 +127,7 @@ const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(
     if (w === 320 || w === 1024) await page.screenshot({ path: `${OUT}/06-long-${w}.png` });
   }
   check('마지막 窓を開けた。에는 필기 없음', (await strokes('l05').count()) === 0);
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('kaze:ink:v1:sample-reading')));
+  const stored = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), INK_KEY);
   check('저장 키가 소절별', !!stored.l01 && !!stored.l03 && !stored.l05, Object.keys(stored).join(','));
 
   // 지우개/실행 취소/레이저
@@ -129,10 +140,10 @@ const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(
   await page.getByRole('button', { name: '실행 취소' }).click();
   check('지우개 실행 취소 → 복원', (await strokes('l01').count()) === 1);
   await page.getByRole('button', { name: '레이저' }).click();
-  const before = await page.evaluate(() => localStorage.getItem('kaze:ink:v1:sample-reading'));
+  const before = await page.evaluate((k) => localStorage.getItem(k), INK_KEY);
   await drawCircle(await box(word('l02', 'kaze')));
   check('레이저 획 표시', (await page.locator('.ink__laser--fading').count()) === 1);
-  check('레이저는 저장 안 됨', (await page.evaluate(() => localStorage.getItem('kaze:ink:v1:sample-reading'))) === before);
+  check('레이저는 저장 안 됨', (await page.evaluate((k) => localStorage.getItem(k), INK_KEY)) === before);
   await page.waitForTimeout(2100);
   check('레이저 획 사라짐', (await page.locator('.ink__laser--fading').count()) === 0);
   await page.getByRole('button', { name: '펜' }).click();
@@ -180,10 +191,10 @@ const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(
 
   // 곡 목록: 앨범 > 곡
   await page.locator('.song-picker__button').click();
-  const albumTitles = await page.locator('.song-menu__album-title').allTextContents();
-  check('곡 목록: 앨범 제목 > 곡', albumTitles.includes('샘플') && (await page.locator('.song-menu__album', { hasText: '샘플' }).locator('.song-menu__item').count()) === 1, albumTitles.join('|'));
+  const albumTitles = await page.locator('.song-browser__album span').allTextContents();
+  check('곡 목록: 앨범 > 곡, 샘플 없음', albumTitles[0] === '1집 · HELP EVER HURT NEVER' && !albumTitles.includes('샘플') && albumTitles.includes('앨범 미지정'), albumTitles.join('|'));
   await page.screenshot({ path: `${OUT}/08-song-menu.png` });
-  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: '곡 선택 닫기' }).click();
 
   check('콘솔 오류 없음', errors.length === 0, errors.join(' | '));
   await browser.close();

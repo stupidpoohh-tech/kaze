@@ -100,6 +100,7 @@ export const LyricLine = memo(function LyricLine({
                     key={t.id}
                     className={cls}
                     data-word={t.id}
+                    data-text={surface(t.form)}
                     data-anchor={t.id}
                     {...(clickable
                       ? {

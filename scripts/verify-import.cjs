@@ -61,15 +61,19 @@ const check = (n, ok, info = '') => { total++; if (!ok) fails++; console.log(`${
   await page.waitForTimeout(200);
   check('새로고침 후 마지막 곡·필기 유지', (await page.locator('.song-picker__title').textContent()) === '読みの練習' &&
     (await page.locator('.line[data-line="l04"] .ink path[data-stroke]').count()) === 1);
-  // 샘플 곡과 왕복
+  // 다른 곡과 왕복(곡 선택 창: 앨범 > 곡)
   await page.locator('.song-picker__button').click();
-  const titles = await page.locator('.song-menu__album-title').allTextContents();
-  check('곡 목록: 앨범 > 곡', titles.includes('1집 · 시험 앨범') && titles[0] === '1집 · HELP EVER HURT NEVER', titles.join('|'));
-  check('트랙 번호 표시', (await page.locator('.song-menu__album', { hasText: '시험 앨범' }).locator('.song-menu__no').textContent()) === '02');
+  const titles = await page.locator('.song-browser__album span').allTextContents();
+  check('곡 목록: 앨범 > 곡', titles.includes('1집 · 시험 앨범') && titles[0] === '1집 · HELP EVER HURT NEVER' && !titles.includes('샘플'), titles.join('|'));
+  await page.locator('.song-browser__mobile-album select').selectOption('user-album:1집 · 시험 앨범');
+  check('트랙 번호 표시', (await page.locator('.song-browser__track', { hasText: '読みの練習' }).locator('.song-browser__number').textContent()) === '02');
   await page.screenshot({ path: `${OUT}/22-album-menu.png` });
-  await page.locator('.song-menu__item', { hasText: '읽기 연습용 샘플' }).click();
+  await page.locator('.song-browser__mobile-album select').selectOption('love-all-serve-all');
+  await page.locator('.song-browser__track:not([disabled])').first().click();
+  check('다른 곡으로 이동', (await page.locator('.song-picker__title').textContent()) !== '読みの練習');
   await page.locator('.song-picker__button').click();
-  await page.locator('.song-menu__item', { hasText: '読みの練習' }).click();
+  await page.getByRole('searchbox', { name: '전체 곡 검색' }).fill('読みの練習');
+  await page.locator('.song-browser__track', { hasText: '読みの練習' }).click();
   check('다른 곡 다녀와도 필기 유지', (await page.locator('.line[data-line="l01"] .ink path[data-stroke]').count()) === 1);
   // 다시 가져오기 → 덮어쓰기, 필기 유지
   await page.locator('.song-picker__button').click();
