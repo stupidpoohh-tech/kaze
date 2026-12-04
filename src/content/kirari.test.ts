@@ -1,5 +1,4 @@
-import { test } from "vitest";
-import assert from "node:assert/strict";
+import { test, assert } from "vitest";
 import source from "./songs/kirari.md?raw";
 import { kirari } from "./songs/kirari";
 import { surface, derivedReading, hasBareKanji } from "./furigana";
@@ -33,7 +32,7 @@ test("Every supplied vocabulary entry is available, including repeated words", (
       const words = line.tokens.filter(t => "form" in t && surface(t.form) === expression);
       assert.ok(words.length > 0, number + ":" + expression);
       for (const word of words) {
-        assert.ok("form" in word);
+        if (!("form" in word)) throw new Error("Expected a vocabulary token");
         assert.equal(word.reading, reading);
         assert.equal(word.base, base);
         assert.equal(word.meaning, meaning);
@@ -51,7 +50,7 @@ test("All 22 grammar explanations are connected to clickable tokens", () => {
     for (const number of numbers.split("·").map(Number)) {
       const line = kirari.lines[number-1];
       const grammar = line.grammar?.find(g=>g.target===target);
-      assert.ok(grammar, number+":"+target);
+      if (!grammar) throw new Error(number+":"+target);
       assert.equal(grammar.title,title);
       assert.equal(grammar.explanation,explanation);
       assert.ok(grammar.triggers.length > 0);
