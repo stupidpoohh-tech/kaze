@@ -54,7 +54,7 @@ export const TopBar = forwardRef<HTMLElement, Props>(function TopBar(
             onClick={() => setMenuOpen((o) => !o)}
           >
             <span className="song-picker__title">{song.title}</span>
-            <span className="song-picker__chev" aria-hidden="true">▾</span>
+            <svg className="song-picker__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
           </button>
           {menuOpen && (
             <ul className="song-menu" role="listbox" aria-label="곡 목록">
@@ -117,7 +117,7 @@ export const TopBar = forwardRef<HTMLElement, Props>(function TopBar(
             aria-pressed={display[t.key]}
             onClick={() => onDisplay(t.key)}
           >
-            <span className="toggle__dot" aria-hidden="true" />
+            <svg className="toggle__check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
             {t.label}
           </button>
         ))}

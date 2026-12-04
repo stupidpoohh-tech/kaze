@@ -195,6 +195,18 @@ const check = (name, ok, info = '') => { results.push({ name, ok, info }); conso
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: `${OUT}/09-write-mode.png` });
 
+  // 레이저: 그린 뒤 잠시 보이다가 사라지고 저장되지 않음
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole('button', { name: '레이저' }).click();
+  const beforeLaser = await page.evaluate(() => localStorage.getItem('kaze:ink:v1:sample-reading'));
+  await drawCircle(await box(word('l02', 'kaze')));
+  check('레이저 획 표시', (await page.locator('.ink__laser--fading').count()) === 1);
+  check('레이저는 저장 안 됨', (await page.evaluate(() => localStorage.getItem('kaze:ink:v1:sample-reading'))) === beforeLaser);
+  await page.waitForTimeout(2100);
+  check('레이저 획 사라짐', (await page.locator('.ink__laser--fading').count()) === 0);
+  check('필기 모드에서 문법 점선 숨김', (await word('l04', 'kaerou').evaluate((el) => getComputedStyle(el).textDecorationLine)) === 'none');
+  await page.getByRole('button', { name: '펜' }).click();
+
   // 7. 새로고침 복원 + 읽기 모드 클릭
   await page.reload();
   await page.evaluate(() => document.fonts.ready);
@@ -207,6 +219,7 @@ const check = (name, ok, info = '') => { results.push({ name, ok, info }); conso
   check('7. 새로고침 후 복원', restored.l01 === 1 && restored.l03 === 1 && restored.l05 === 1, JSON.stringify(restored));
   const s7 = await strokeBox('l01'), w7 = await box(word('l01', 'mado'));
   check('7. 복원 위치도 窓 위', centerIn(s7, w7));
+  check('읽기 모드 문법 점선 표시', (await word('l04', 'kaerou').evaluate((el) => getComputedStyle(el).textDecorationLine)) === 'underline');
   check('7. 읽기 모드로 시작', (await page.getByRole('radio', { name: '읽기' }).getAttribute('aria-checked')) === 'true');
   const hitTop = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-word]')?.dataset.word, { x: w7.x + w7.width / 2, y: w7.y + w7.height / 2 });
   check('7. 필기 위 지점의 최상단 요소가 단어', hitTop === 'mado', hitTop);

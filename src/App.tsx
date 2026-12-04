@@ -174,8 +174,9 @@ export default function App() {
             onRemoveStrokes={onRemoveStrokes}
           />
         ))}
-        {writing && <p className="sheet__hint">오른쪽 여백이나 소절 사이를 끌면 스크롤됩니다. 가사 위에서는 두 손가락으로도 스크롤할 수 있습니다.</p>}
+        {writing && <p className="sheet__hint">오른쪽 여백이나 소절 사이를 끌면 스크롤됩니다. 가사 위에서는 두 손가락으로도 스크롤할 수 있습니다. 레이저로 쓴 표시는 잠시 뒤 사라지고 저장되지 않습니다.</p>}
       </main>
+      {writing && <div className="scroll-handle" aria-hidden="true" />}
       {writing && <WriteBar ref={footerRef} tool={tool} canUndo={canUndo} onTool={setTool} onUndo={undo} onStep={step} />}
       {importOpen && (
         <ImportDialog

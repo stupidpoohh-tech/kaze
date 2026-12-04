@@ -4,7 +4,11 @@ import type { Pt, Stroke } from "./store";
 import { distToSegment, measure, nearestWord, pathOf } from "./geometry";
 import type { Layout } from "./geometry";
 
-export type Tool = "pen" | "eraser";
+export type Tool = "pen" | "eraser" | "laser";
+
+/** 레이저 획이 보이는 시간(ms). 이후 서서히 사라지고 저장되지 않습니다. */
+export const LASER_MS = 1400;
+const LASER_FADE_MS = 500;
 
 interface Props {
   zoneRef: RefObject<HTMLDivElement | null>;
@@ -23,7 +27,10 @@ export function InkLayer({ zoneRef, strokes, writing, tool, onAdd, onRemove }: P
   const [layout, setLayout] = useState<Layout | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const livePath = useRef<SVGPathElement>(null);
-  const live = useRef<{ id: number; pts: [number, number][]; erase: boolean } | null>(null);
+  const live = useRef<{ id: number; pts: [number, number][]; erase: boolean; laser: boolean } | null>(null);
+  const [lasers, setLasers] = useState<{ id: string; d: string }[]>([]);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
   const touches = useRef(new Map<number, { x: number; y: number }>());
   const pan = useRef<{ y: number } | null>(null);
   const [erasing, setErasing] = useState<Set<string>>(new Set());
@@ -100,8 +107,9 @@ export function InkLayer({ zoneRef, strokes, writing, tool, onAdd, onRemove }: P
     remeasure();
     svgRef.current?.setPointerCapture(e.pointerId);
     const erase = tool === "eraser" || (e.buttons & 32) !== 0;
+    const laser = !erase && tool === "laser";
     const p = local(e);
-    live.current = { id: e.pointerId, pts: [p], erase };
+    live.current = { id: e.pointerId, pts: [p], erase, laser };
     if (erase) eraseAt(p);
     else livePath.current?.setAttribute("d", pathOf([p]));
   };
@@ -145,6 +153,13 @@ export function InkLayer({ zoneRef, strokes, writing, tool, onAdd, onRemove }: P
       return;
     }
     livePath.current?.setAttribute("d", "");
+    if (cur.laser) {
+      if (cancelled) return;
+      const id = newId();
+      setLasers((l) => [...l, { id, d: pathOf(cur.pts) }]);
+      timers.current.push(window.setTimeout(() => setLasers((l) => l.filter((x) => x.id !== id)), LASER_MS + LASER_FADE_MS));
+      return;
+    }
     if (cancelled || !layout) return;
     const anchor = nearestWord(layout, cur.pts);
     if (!anchor) return;
@@ -159,7 +174,7 @@ export function InkLayer({ zoneRef, strokes, writing, tool, onAdd, onRemove }: P
   return (
     <svg
       ref={svgRef}
-      className={`ink ${writing ? "ink--writing" : ""} ${tool === "eraser" ? "ink--eraser" : ""}`}
+      className={`ink ${writing ? "ink--writing" : ""} ${tool === "eraser" ? "ink--eraser" : ""} ${tool === "laser" ? "ink--laser" : ""}`}
       aria-hidden="true"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -176,7 +191,20 @@ export function InkLayer({ zoneRef, strokes, writing, tool, onAdd, onRemove }: P
           className={erasing.has(s.id) ? "ink__stroke ink__stroke--erasing" : "ink__stroke"}
         />
       ))}
-      <path ref={livePath} className="ink__stroke" strokeWidth={PEN_WIDTH_EM * em} />
+      {lasers.map((l) => (
+        <path
+          key={l.id}
+          d={l.d}
+          className="ink__laser ink__laser--fading"
+          strokeWidth={PEN_WIDTH_EM * em * 1.6}
+          style={{ animationDelay: `${LASER_MS}ms`, animationDuration: `${LASER_FADE_MS}ms` }}
+        />
+      ))}
+      <path
+        ref={livePath}
+        className={tool === "laser" ? "ink__laser" : "ink__stroke"}
+        strokeWidth={PEN_WIDTH_EM * em * (tool === "laser" ? 1.6 : 1)}
+      />
     </svg>
   );
 }

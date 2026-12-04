@@ -1,13 +1,18 @@
 :root {
-  --paper: #fbf9f4;
-  --paper-2: #f4f0e6;
+  --paper: #ffffff;
+  --paper-2: #f3f3f1;
   --text: #1d1b18;
-  --muted: #6d675e;
-  --hair: #e3ddd0;
-  --accent: #2870ff;
-  --accent-soft: rgba(40, 112, 255, 0.12);
-  --accent-faint: rgba(40, 112, 255, 0.06);
+  --muted: #6f6b66;
+  --off: #8f8a84;
+  --hair: #e6e4e0;
+  --select: rgba(29, 27, 24, 0.07);
+  --select-faint: rgba(29, 27, 24, 0.04);
+  --grammar-line: rgba(29, 27, 24, 0.32);
+  /* 파란색은 사용자의 필기에만 씁니다. */
   --ink: #2161e0;
+  --laser: #ff3b30;
+  --col: 760px;
+  --pad-l: 20px;
   --header-h: 0px;
   --footer-h: 0px;
   --gutter: 40px;
@@ -34,37 +39,41 @@ button { font: inherit; color: inherit; }
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(251, 249, 244, 0.95);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: saturate(1.2) blur(8px);
   -webkit-backdrop-filter: saturate(1.2) blur(8px);
   border-bottom: 1px solid var(--hair);
-  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  padding-top: env(safe-area-inset-top);
 }
+/* 제목·표시 옵션·가사가 같은 왼쪽 기준선에서 시작하도록 본문과 같은 폭과 여백을 씁니다. */
 .topbar__row {
-  max-width: 760px;
+  max-width: var(--col);
   margin: 0 auto;
+  padding: 0 max(12px, env(safe-area-inset-right)) 0 max(var(--pad-l), env(safe-area-inset-left));
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 46px;
+  min-height: 50px;
 }
-.topbar__row--toggles { min-height: 42px; padding-bottom: 6px; gap: 6px; }
+.topbar__row--toggles { min-height: 40px; padding-bottom: 8px; gap: 6px; }
 
 .song-picker { position: relative; min-width: 0; flex: 1; }
 .song-picker__button {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   max-width: 100%;
-  padding: 8px 6px 8px 2px;
+  padding: 8px 6px 8px 0;
   border: 0;
   background: none;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 19px;
+  letter-spacing: -0.01em;
   cursor: pointer;
 }
 .song-picker__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.song-picker__chev { color: var(--muted); font-size: 12px; }
+.song-picker__title:lang(ja), .song-picker__button { font-family: var(--font-ko); }
+.song-picker__chev { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .song-menu {
   position: absolute;
   top: calc(100% + 4px);
@@ -93,8 +102,7 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .song-menu__item:hover { background: var(--paper-2); }
-.song-menu__item[aria-selected="true"] { background: var(--accent-faint); }
-.song-menu__item[aria-selected="true"] .song-menu__title { color: var(--accent); }
+.song-menu__item[aria-selected="true"] { background: var(--paper-2); }
 .song-menu__no { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
 .song-menu__text { display: flex; flex-direction: column; gap: 2px; }
 .song-menu__title { font-weight: 600; }
@@ -123,56 +131,61 @@ button { font: inherit; color: inherit; }
   font-weight: 700;
   box-shadow: 0 1px 2px rgba(40, 32, 20, 0.15);
 }
-.app--writing .segmented__item[aria-checked="true"]:last-child { color: var(--accent); }
 
+/* 켜짐: 옅은 회색 배경·진한 글자·작은 체크 / 꺼짐: 중간 회색 글자. 체크 자리를 늘 비워 두어 너비가 변하지 않습니다. */
 .toggle {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border: 1px solid var(--hair);
+  gap: 3px;
+  padding: 6px 10px 6px 6px;
+  border: 0;
   border-radius: 8px;
-  background: #fff;
+  background: none;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--off);
   cursor: pointer;
   white-space: nowrap;
 }
-.toggle__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
+.toggle:first-child { margin-left: -6px; }
+.toggle__check {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden;
 }
-.toggle[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-  font-weight: 600;
-}
-.toggle[aria-pressed="true"] .toggle__dot { background: #fff; border-color: #fff; }
+.toggle[aria-pressed="true"] { background: var(--paper-2); color: var(--text); }
+.toggle[aria-pressed="true"] .toggle__check { visibility: visible; }
+@media (hover: hover) { .toggle:hover { color: var(--text); } }
 
 /* ───────── 가사 본문 ───────── */
 .sheet {
-  max-width: 760px;
+  max-width: var(--col);
   margin: 0 auto;
-  padding: 20px calc(var(--gutter) + max(4px, env(safe-area-inset-right))) 70vh max(20px, env(safe-area-inset-left));
+  padding: 16px calc(var(--gutter) + max(4px, env(safe-area-inset-right))) 70vh max(var(--pad-l), env(safe-area-inset-left));
 }
-.line { margin: 0 0 14px; }
+/* 간격: 발음↔번역 4px < 원문↔보조 정보 8px < 다음 소절 28px */
+.line { margin: 0 0 28px; }
 
 /* 원문 + 필기 영역. 한글 발음·번역은 이 영역 바깥 아래에 둡니다. */
 .line__zone {
   position: relative;
-  padding: 2px 0 0.35em;
-  font-size: clamp(24px, 6.6vw, 34px);
+  padding: 0;
+  font-size: clamp(24px, 6.6vw, 32px);
 }
+/* 필기 모드: 한자 위에 읽기를 적고 옆·아래에 따라 쓸 여백. 필기는 단어 기준이라 함께 움직입니다. */
+.app--writing .line__zone { padding: 0.35em 0 0.55em; }
 .jp {
   margin: 0;
   font-family: var(--font-jp);
   font-weight: 600;
   font-size: 1em;
-  /* 후리가나 자리를 줄 간격 안에 늘 확보해 두므로, 켜고 꺼도 기준선이 움직이지 않습니다. */
-  line-height: 2.25;
+  /* 후리가나 자리를 줄 간격 안에 늘 확보해 두므로, 켜고 꺼도 기준선이 움직이지 않습니다.
+     감긴 줄이 한 문장으로 읽히도록 후리가나가 윗줄에 닿지 않는 최소한으로 둡니다. */
+  line-height: 1.95;
   word-break: normal;
   line-break: strict;
 }
@@ -180,7 +193,7 @@ button { font: inherit; color: inherit; }
 .jp rt {
   font-family: var(--font-jp-small);
   font-weight: 500;
-  font-size: 0.44em;
+  font-size: 0.42em;
   letter-spacing: 0;
   color: #3d4a66;
   visibility: hidden;
@@ -195,28 +208,31 @@ button { font: inherit; color: inherit; }
   transition: background-color 120ms ease;
   outline: none;
 }
-.word:focus-visible { box-shadow: 0 0 0 2px var(--accent-soft); }
+.word:focus-visible { box-shadow: 0 0 0 2px var(--select); }
 @media (hover: hover) {
-  .app:not(.app--writing) .word:hover { background: var(--accent-faint); }
+  .app:not(.app--writing) .word:hover { background: var(--select-faint); }
 }
+/* 문법 표시: 읽기 모드에서만 가는 회색 점선. 필기 모드에서는 숨깁니다. */
 .word--grammar {
   text-decoration-line: underline;
   text-decoration-style: dotted;
-  text-decoration-color: rgba(40, 112, 255, 0.6);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
+  text-decoration-color: var(--grammar-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
 }
-.word--span { background: var(--accent-faint); }
-.word--selected { background: var(--accent-soft); }
+.app--writing .word--grammar { text-decoration-line: none; }
+.app:not(.app--writing) .word--span,
+.app:not(.app--writing) .word--selected { background: var(--select); }
 .chunk { white-space: nowrap; }
 .chunk--flow { white-space: normal; }
 
-.line__aux { padding: 0 0 6px; }
+.line__aux { padding-top: 8px; }
+.app--writing .line__aux { padding-top: 0; }
 .pron,
-.trans { margin: 0; line-height: 1.55; }
+.trans { margin: 0; line-height: 1.5; }
 .pron, .trans, .grammar-note__text { word-break: keep-all; overflow-wrap: anywhere; }
-.pron { font-size: clamp(15px, 4.1vw, 18px); color: var(--muted); letter-spacing: 0.01em; }
-.trans { font-size: clamp(15px, 4.1vw, 18px); color: #3b3731; margin-top: 2px; }
+.pron { font-size: clamp(14px, 3.8vw, 16px); color: var(--off); }
+.trans { font-size: clamp(15px, 4.1vw, 17px); color: #3d3a36; }
 .pron + .trans { margin-top: 4px; }
 
 /* ───────── 필기 ───────── */
@@ -230,6 +246,15 @@ button { font: inherit; color: inherit; }
 }
 .ink--writing { pointer-events: auto; touch-action: none; cursor: crosshair; }
 .ink--writing.ink--eraser { cursor: cell; }
+.ink__laser {
+  fill: none;
+  stroke: var(--laser);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px rgba(255, 59, 48, 0.55));
+}
+.ink__laser--fading { animation-name: laser-fade; animation-timing-function: ease-in; animation-fill-mode: forwards; }
+@keyframes laser-fade { to { opacity: 0; } }
 .ink__stroke {
   fill: none;
   stroke: var(--ink);
@@ -240,22 +265,21 @@ button { font: inherit; color: inherit; }
 .ink__stroke--erasing { opacity: 0.2; }
 
 .app--writing .line__zone {
-  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), rgba(40, 112, 255, 0.18) 0);
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 .app--writing .word { cursor: inherit; }
-/* 오른쪽 여백은 필기 영역 밖이므로 한 손가락으로 스크롤할 수 있습니다. */
-.app--writing::after {
-  content: "";
+/* 오른쪽 여백(gutter)은 필기 영역 밖이라 한 손가락으로 스크롤됩니다. 표시는 짧은 손잡이로만. */
+.scroll-handle {
   position: fixed;
   z-index: 1;
-  top: var(--header-h);
-  bottom: var(--footer-h);
-  right: max(10px, env(safe-area-inset-right));
-  width: 0;
-  border-right: 2px dotted rgba(109, 103, 94, 0.35);
+  right: max(9px, env(safe-area-inset-right));
+  top: calc(var(--header-h) + (100vh - var(--header-h) - var(--footer-h)) / 2 - 22px);
+  width: 4px;
+  height: 44px;
+  border-radius: 2px;
+  background: rgba(29, 27, 24, 0.18);
   pointer-events: none;
 }
 .sheet__hint { margin: 24px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
@@ -266,44 +290,45 @@ button { font: inherit; color: inherit; }
   left: 0;
   right: 0;
   bottom: 0;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   background: #fff;
   border-top: 1px solid var(--hair);
 }
-.writebar__group { display: flex; gap: 6px; }
+.writebar__inner {
+  max-width: var(--col);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.writebar__sep { flex: 1; }
 .tool {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  min-height: 40px;
-  padding: 6px 10px;
-  border: 1px solid var(--hair);
-  border-radius: 8px;
-  background: #fff;
-  font-size: 14px;
+  justify-content: center;
+  gap: 1px;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
   cursor: pointer;
-  white-space: nowrap;
 }
-.tool svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tool--icon { padding: 6px 9px; }
-.tool[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-.tool:disabled { opacity: 0.4; cursor: default; }
+.tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tool--icon { min-width: 44px; }
+/* 선택 상태는 펜·레이저·지우개에만. 실행 취소·이동은 누르는 즉시 동작합니다. */
+.tool[aria-pressed="true"] { background: var(--paper-2); color: var(--text); font-weight: 600; }
+.tool[aria-pressed="true"]:first-child { color: var(--ink); }
+.tool--action:active { background: var(--select-faint); }
+.tool:disabled { opacity: 0.35; cursor: default; }
 
-@media (max-width: 400px) {
-  .writebar { gap: 4px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
-  .writebar__group { gap: 4px; }
-  .tool { padding: 6px 8px; font-size: 13px; gap: 4px; }
-  .tool--icon { padding: 6px 7px; }
-}
-@media (max-width: 350px) {
-  .tool__label--long { display: none; }
-}
 @media (min-width: 720px) {
-  .writebar { left: 50%; right: auto; transform: translateX(-50%); bottom: 16px; border: 1px solid var(--hair); border-radius: 12px; box-shadow: 0 8px 24px rgba(40, 32, 20, 0.12); padding: 8px; gap: 20px; }
-  .sheet { padding-top: 32px; }
+  .writebar { left: 50%; right: auto; transform: translateX(-50%); bottom: 16px; border: 1px solid var(--hair); border-radius: 14px; box-shadow: 0 8px 24px rgba(40, 32, 20, 0.1); padding: 4px; }
+  .writebar__sep { flex: none; width: 1px; height: 28px; margin: 0 8px; background: var(--hair); }
 }
 
 /* ───────── 뜻풀이 ───────── */
@@ -349,7 +374,7 @@ button { font: inherit; color: inherit; }
   padding: 4px 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -368,7 +393,7 @@ button { font: inherit; color: inherit; }
   border: 0;
   border-top: 1px solid var(--hair);
   background: none;
-  color: var(--accent);
+  color: var(--text);
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -423,7 +448,7 @@ button { font: inherit; color: inherit; }
   font-size: 14px;
   cursor: pointer;
 }
-.btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn--primary { background: var(--text); border-color: var(--text); color: #fff; font-weight: 600; }
 .btn--primary:disabled { opacity: 0.4; cursor: default; }
 .btn--small { padding: 4px 10px; font-size: 13px; }
 .grammar-note__title { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: var(--text); }
