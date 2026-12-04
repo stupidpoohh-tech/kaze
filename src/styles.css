@@ -441,3 +441,12 @@ button { font: inherit; color: inherit; }
 .field--grow { flex: 1; width: auto; }
 .field input { padding: 8px 10px; border: 1px solid var(--hair); border-radius: 8px; font: inherit; font-size: 15px; color: var(--text); }
 .dialog__hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ───────── 준비 중인 곡 ───────── */
+.song-menu__item--todo .song-menu__title { color: var(--off); font-weight: 500; }
+.song-menu__todo { margin-left: auto; font-size: 12px; color: var(--off); white-space: nowrap; }
+.song-menu__item { align-items: center; }
+.song-menu { max-height: min(75vh, 640px); }
+.empty { padding: 40px 0; color: var(--muted); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+.empty p { margin: 0; }
+.empty__title { color: var(--text); font-weight: 700; margin-bottom: 6px !important; }

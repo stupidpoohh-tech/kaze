@@ -64,8 +64,8 @@ const check = (n, ok, info = '') => { total++; if (!ok) fails++; console.log(`${
   // 샘플 곡과 왕복
   await page.locator('.song-picker__button').click();
   const titles = await page.locator('.song-menu__album-title').allTextContents();
-  check('곡 목록: 앨범 > 곡(가져온 앨범이 맨 앞)', titles[0] === '1집 · 시험 앨범' && titles.includes('샘플'), titles.join('|'));
-  check('트랙 번호 표시', (await page.locator('.song-menu__album').first().locator('.song-menu__no').textContent()) === '02');
+  check('곡 목록: 앨범 > 곡', titles.includes('1집 · 시험 앨범') && titles[0] === '1집 · HELP EVER HURT NEVER', titles.join('|'));
+  check('트랙 번호 표시', (await page.locator('.song-menu__album', { hasText: '시험 앨범' }).locator('.song-menu__no').textContent()) === '02');
   await page.screenshot({ path: `${OUT}/22-album-menu.png` });
   await page.locator('.song-menu__item', { hasText: '읽기 연습용 샘플' }).click();
   await page.locator('.song-picker__button').click();

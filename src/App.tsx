@@ -19,7 +19,8 @@ export default function App() {
   const { albums, all: songs, userIds, userAlbumNames } = useLibrary();
   const findSong = (id: string | null | undefined) => songs.find((s) => s.id === id) ?? songs[0];
   const [songId, setSongId] = useState(
-    () => songIdFromHash() ?? localStorage.getItem(LAST_SONG_KEY) ?? songs[0].id,
+    // 처음에는 가사 자료가 있는 첫 곡을 엽니다.
+    () => songIdFromHash() ?? localStorage.getItem(LAST_SONG_KEY) ?? (songs.find((s) => s.lines.length) ?? songs[0]).id,
   );
   const song = findSong(songId);
   const [importOpen, setImportOpen] = useState(false);
@@ -158,7 +159,13 @@ export default function App() {
             onRemoveStrokes={removeStrokes}
           />
         ))}
-        {writing && <p className="sheet__hint">오른쪽 여백이나 소절 사이를 끌면 스크롤됩니다. 가사 위에서는 두 손가락으로도 스크롤할 수 있습니다. 레이저로 쓴 표시는 잠시 뒤 사라지고 저장되지 않습니다.</p>}
+        {song.lines.length === 0 && (
+          <div className="empty">
+            <p className="empty__title">가사 자료 준비 중</p>
+            <p>곡 제목 메뉴의 ‘가사 자료 가져오기’로 이 곡의 자료를 넣으면 여기에 표시됩니다.</p>
+          </div>
+        )}
+        {writing && song.lines.length > 0 && <p className="sheet__hint">오른쪽 여백이나 소절 사이를 끌면 스크롤됩니다. 가사 위에서는 두 손가락으로도 스크롤할 수 있습니다. 레이저로 쓴 표시는 잠시 뒤 사라지고 저장되지 않습니다.</p>}
       </main>
       {writing && <div className="scroll-handle" aria-hidden="true" />}
       {writing && <WriteBar ref={footerRef} tool={tool} canUndo={canUndo} onTool={setTool} onUndo={undo} onStep={step} />}

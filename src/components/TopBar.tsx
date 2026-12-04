@@ -20,6 +20,8 @@ export const TopBar = forwardRef<HTMLElement, Props>(function TopBar(
 
   useEffect(() => {
     if (!menuOpen) return;
+    // 목록을 열면 지금 곡이 보이도록 스크롤합니다.
+    menuRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
     const onDown = (e: PointerEvent) => {
       if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
     };
@@ -58,7 +60,7 @@ export const TopBar = forwardRef<HTMLElement, Props>(function TopBar(
                           type="button"
                           role="option"
                           aria-selected={s.id === song.id}
-                          className="song-menu__item"
+                          className={`song-menu__item ${s.lines.length === 0 ? "song-menu__item--todo" : ""}`}
                           onClick={() => {
                             setMenuOpen(false);
                             onSong(s.id);
@@ -66,6 +68,7 @@ export const TopBar = forwardRef<HTMLElement, Props>(function TopBar(
                         >
                           <span className="song-menu__no">{String(s.track ?? i + 1).padStart(2, "0")}</span>
                           <span className="song-menu__title">{s.title}</span>
+                          {s.lines.length === 0 && <span className="song-menu__todo">준비 중</span>}
                         </button>
                       </li>
                     ))}

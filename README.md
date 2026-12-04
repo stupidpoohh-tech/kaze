@@ -44,6 +44,13 @@ Cloudflare Workers: 빌드 명령 `npm run build`, 배포 명령 `npx wrangler d
 
 형식 예시: `src/content/fixtures/import-sample.md`
 
+## 곡 목록(앨범 > 곡)
+
+`src/content/index.ts`에 1집·2집·3집·Pre: Prema·싱글의 곡 제목이 트랙 순서대로 등록되어 있습니다. 자료가 없는 곡은 `todo("고정 ID", "제목")`으로 자리만 잡혀 있고 목록에 "준비 중"으로 보입니다.
+
+- 가져오기로 넣은 자료의 제목이 "준비 중" 곡의 제목과 같으면 그 자리(앨범·트랙)에 들어갑니다. 같은 제목이 여러 앨범에 있으면 가져오기 창의 앨범 이름으로 구분하고, 앨범을 비워 두면 첫 자리에 들어갑니다.
+- 코드로 넣을 때는 `todo(...)`를 곡 데이터로 바꾸고, 자리에 적힌 ID를 그대로 쓰세요(필기 저장 키).
+
 ## 곡 추가하기 (코드에 직접 넣기)
 
 1. `src/content/songs/sample-reading.ts`를 복사해 `src/content/songs/<곡-id>.ts`를 만듭니다.

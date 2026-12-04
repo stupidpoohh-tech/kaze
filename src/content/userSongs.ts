@@ -80,8 +80,23 @@ export function useLibrary() {
         /* 해석할 수 없는 자료는 건너뜁니다. */
       }
     }
+    // 1) 가져온 곡의 제목이 아직 비어 있는 등록 곡(준비 중)과 같으면 그 자리를 채웁니다.
+    //    같은 제목이 여러 앨범에 있으면 앨범 이름이 맞는 쪽, 없으면 첫 자리.
+    const builtAlbums: Album[] = builtInAlbums.map((a) => ({ ...a, songs: builtIn.filter((s) => s.album === a.title) }));
+    const rest: Song[] = [];
+    for (const u of user) {
+      const slots = builtAlbums.flatMap((a) => a.songs.map((s, i) => ({ a, i, s }))).filter((x) => x.s.lines.length === 0 && x.s.title === u.title);
+      const slot = slots.find((x) => x.a.title === u.album) ?? (u.album === NO_ALBUM ? slots[0] : undefined);
+      if (slot) slot.a.songs[slot.i] = { ...u, album: slot.a.title, track: slot.s.track };
+      // 2) 등록 앨범과 이름이 같으면 그 앨범 끝에, 아니면 가져온 앨범으로 묶습니다.
+      else {
+        const same = builtAlbums.find((a) => a.title === u.album);
+        if (same) same.songs.push(u);
+        else rest.push(u);
+      }
+    }
     const groups = new Map<string, Song[]>();
-    for (const s of user) {
+    for (const s of rest) {
       const key = s.album ?? NO_ALBUM;
       groups.set(key, [...(groups.get(key) ?? []), s]);
     }
@@ -94,15 +109,12 @@ export function useLibrary() {
       .sort((a, b) =>
         a.title === NO_ALBUM ? 1 : b.title === NO_ALBUM ? -1 : albumNo(a.title) - albumNo(b.title) || a.title.localeCompare(b.title),
       );
-    const albums: Album[] = [
-      ...userAlbums,
-      ...builtInAlbums.map((a) => ({ ...a, songs: builtIn.filter((s) => s.album === a.title) })),
-    ];
+    const albums: Album[] = [...builtAlbums, ...userAlbums];
     return {
       albums,
       all: albums.flatMap((a) => a.songs),
       userIds: new Set(user.map((s) => s.id)),
-      userAlbumNames: userAlbums.map((a) => a.title).filter((t) => t !== NO_ALBUM),
+      userAlbumNames: albums.map((a) => a.title).filter((t) => t !== NO_ALBUM && t !== "샘플"),
     };
   }, [stored]);
 }
