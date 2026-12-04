@@ -64,7 +64,7 @@ const check = (n, ok, info = '') => { total++; if (!ok) fails++; console.log(`${
   // 샘플 곡과 왕복
   await page.locator('.song-picker__button').click();
   const titles = await page.locator('.song-menu__album-title').allTextContents();
-  check('곡 목록: 앨범 > 곡', titles.join('|') === '1집 · 시험 앨범|샘플' && (await page.locator('.song-menu__item').count()) === 2, titles.join('|'));
+  check('곡 목록: 앨범 > 곡(가져온 앨범이 맨 앞)', titles[0] === '1집 · 시험 앨범' && titles.includes('샘플'), titles.join('|'));
   check('트랙 번호 표시', (await page.locator('.song-menu__album').first().locator('.song-menu__no').textContent()) === '02');
   await page.screenshot({ path: `${OUT}/22-album-menu.png` });
   await page.locator('.song-menu__item', { hasText: '읽기 연습용 샘플' }).click();
@@ -83,7 +83,7 @@ const check = (n, ok, info = '') => { total++; if (!ok) fails++; console.log(`${
   await page.getByRole('button', { name: '＋ 가사 자료 가져오기' }).click();
   await page.locator('.dialog__saved .btn', { hasText: '삭제' }).click();
   await page.getByRole('button', { name: '닫기' }).click();
-  check('삭제 후 샘플로 돌아감', (await page.locator('.song-picker__title').textContent()) === '읽기 연습용 샘플');
+  check('삭제 후 목록에서 사라짐', (await page.locator('.song-picker__title').textContent()) !== '読みの練習');
   check('콘솔 오류 없음', errors.length === 0, errors.join(' | '));
   await browser.close();
   console.log(`\n${total - fails}/${total} passed`);

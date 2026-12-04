@@ -1,4 +1,5 @@
 import type { Album, Song } from "./types";
+import { kirari } from "./songs/kirari";
 import { sampleReading } from "./songs/sample-reading";
 
 /**
@@ -10,6 +11,8 @@ import { sampleReading } from "./songs/sample-reading";
  *   { id: "album-2", title: "2집 · 앨범명", songs: [song11] },
  */
 export const albums: Album[] = [
+  // 앨범 이름은 정해지면 바꾸세요(예: "1집 · 앨범명"). 곡 ID가 같으면 필기는 유지됩니다.
+  { id: "album-unassigned", title: "앨범 미지정", songs: [kirari] },
   { id: "sample", title: "샘플", songs: [sampleReading] },
 ];
 

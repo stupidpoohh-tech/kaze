@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const OUT = process.env.SHOTS_DIR || 'test-results/shots';
 require('fs').mkdirSync(OUT, { recursive: true });
-const URL = process.env.APP_URL || 'http://localhost:4173/';
+const URL = (process.env.APP_URL || 'http://localhost:4173/') + '#/songs/sample-reading';
 let total = 0, fails = 0;
 const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${info}`); };
 
@@ -180,7 +180,8 @@ const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(
 
   // 곡 목록: 앨범 > 곡
   await page.locator('.song-picker__button').click();
-  check('곡 목록: 앨범 제목 > 곡', (await page.locator('.song-menu__album-title').first().textContent()) === '샘플' && (await page.locator('.song-menu__item').count()) === 1);
+  const albumTitles = await page.locator('.song-menu__album-title').allTextContents();
+  check('곡 목록: 앨범 제목 > 곡', albumTitles.includes('샘플') && (await page.locator('.song-menu__album', { hasText: '샘플' }).locator('.song-menu__item').count()) === 1, albumTitles.join('|'));
   await page.screenshot({ path: `${OUT}/08-song-menu.png` });
   await page.keyboard.press('Escape');
 
