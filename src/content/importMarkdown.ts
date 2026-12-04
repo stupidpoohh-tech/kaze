@@ -72,6 +72,13 @@ function titleOf(md: string) {
   return stripMd(quoted ?? h1.replace(/가사\s*학습\s*자료/, "")).trim() || "가져온 곡";
 }
 
+/** 본문의 "앨범: …", "트랙: 3" 줄(선택). 가져오기 창에서 바꿀 수 있습니다. */
+export function metaOf(md: string): { album?: string; track?: number } {
+  const album = /^\s*[-*>]?\s*\**앨범\**\s*[:：]\s*(.+)$/m.exec(md)?.[1];
+  const track = /^\s*[-*>]?\s*\**트랙\**(?:\s*번호)?\s*[:：]\s*(\d+)/m.exec(md)?.[1];
+  return { album: album ? stripMd(album) : undefined, track: track ? parseInt(track, 10) : undefined };
+}
+
 interface Range {
   start: number;
   end: number;
@@ -242,7 +249,8 @@ export function importMarkdown(md: string): ImportResult {
   });
 
   const title = titleOf(md);
-  const song: Song = { id: songIdFromTitle(title), title, lines };
+  const meta = metaOf(md);
+  const song: Song = { id: songIdFromTitle(title), title, lines, album: meta.album, track: meta.track };
   const wordCount = lines.reduce((a, l) => a + l.tokens.filter((t) => "form" in t).length, 0);
   return { song, warnings, stats: { lines: lines.length, words: wordCount, grammar: grammarCount } };
 }

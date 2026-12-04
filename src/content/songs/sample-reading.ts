@@ -7,7 +7,6 @@ import type { Song } from "../types";
 export const sampleReading: Song = {
   id: "sample-reading",
   title: "읽기 연습용 샘플",
-  album: "기능 확인용 예문",
   lines: [
     {
       id: "l01",

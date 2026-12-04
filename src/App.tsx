@@ -1,32 +1,22 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ImportDialog } from "./components/ImportDialog";
-import { deleteUserSong, saveUserSong, useAllSongs } from "./content/userSongs";
-import { isWord } from "./content/types";
+import { deleteUserSong, saveUserSong, useLibrary } from "./content/userSongs";
 import { LyricLine } from "./components/LyricLine";
 import type { Display } from "./components/LyricLine";
 import { TopBar } from "./components/TopBar";
-import type { Mode } from "./components/TopBar";
-import { WordPopover } from "./components/WordPopover";
+import { GrammarPopover } from "./components/GrammarPopover";
 import { WriteBar } from "./components/WriteBar";
 import type { Tool } from "./ink/InkLayer";
 import { useSongInk } from "./ink/store";
 
-const DISPLAY_KEY = "kaze:display:v1";
+const PRON_KEY = "kaze:pronunciation:v1";
 const LAST_SONG_KEY = "kaze:last-song:v1";
 const songIdFromHash = () => /^#\/songs\/([^/?#]+)/.exec(location.hash)?.[1];
-
-function loadDisplay(): Display {
-  try {
-    const d = JSON.parse(localStorage.getItem(DISPLAY_KEY) ?? "null");
-    if (d && typeof d === "object") return { furigana: !!d.furigana, pronunciation: !!d.pronunciation, translation: !!d.translation };
-  } catch { /* 기본값 사용 */ }
-  return { furigana: false, pronunciation: false, translation: false };
-}
 
 interface Selection { lineId: string; wordId: string }
 
 export default function App() {
-  const { all: songs, userIds } = useAllSongs();
+  const { albums, all: songs, userIds, userAlbumNames } = useLibrary();
   const findSong = (id: string | null | undefined) => songs.find((s) => s.id === id) ?? songs[0];
   const [songId, setSongId] = useState(
     () => songIdFromHash() ?? localStorage.getItem(LAST_SONG_KEY) ?? songs[0].id,
@@ -36,11 +26,12 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(LAST_SONG_KEY, song.id); } catch { /* 무시 */ }
   }, [song.id]);
-  const [mode, setMode] = useState<Mode>("read");
+  const [writing, setWriting] = useState(false);
   const [tool, setTool] = useState<Tool>("pen");
-  const [display, setDisplay] = useState<Display>(loadDisplay);
+  // 히라가나와 번역은 항상 표시하고, 한글 발음만 켜고 끕니다.
+  const [pronunciation, setPronunciation] = useState(() => localStorage.getItem(PRON_KEY) === "1");
+  const display: Display = useMemo(() => ({ furigana: true, translation: true, pronunciation }), [pronunciation]);
   const [sel, setSel] = useState<Selection | null>(null);
-  const [grammarOpen, setGrammarOpen] = useState(false);
   const { ink, addStroke, removeStrokes, undo, canUndo } = useSongInk(song.id);
 
   const headerRef = useRef<HTMLElement>(null);
@@ -65,9 +56,9 @@ export default function App() {
     }
   };
 
-  useEffect(() => localStorage.setItem(DISPLAY_KEY, JSON.stringify(display)), [display]);
+  useEffect(() => localStorage.setItem(PRON_KEY, pronunciation ? "1" : "0"), [pronunciation]);
 
-  // 상단·하단 도구의 높이를 CSS 변수로 공유합니다(뜻풀이 위치, 스크롤 기준).
+  // 상단·하단 도구의 높이를 CSS 변수로 공유합니다(팝오버 위치, 스크롤 기준).
   useLayoutEffect(() => {
     const root = document.documentElement;
     const update = () => {
@@ -79,7 +70,7 @@ export default function App() {
     if (headerRef.current) ro.observe(headerRef.current);
     if (footerRef.current) ro.observe(footerRef.current);
     return () => ro.disconnect();
-  }, [mode]);
+  }, [writing]);
 
   /** 지금 읽고 있는 소절(상단 도구 바로 아래에 걸친 첫 소절). */
   const currentLine = () => {
@@ -92,14 +83,22 @@ export default function App() {
     }
     return null;
   };
-
-  const toggleDisplay = (key: keyof Display) => {
+  const keepCurrentLine = () => {
     const cur = currentLine();
     if (cur) pendingAnchor.current = { lineId: cur.el.dataset.line!, top: cur.top };
-    setDisplay((d) => ({ ...d, [key]: !d[key] }));
   };
 
-  // 표시 옵션을 바꾼 뒤에도 읽던 소절이 같은 높이에 머물도록 스크롤을 보정합니다.
+  const togglePronunciation = () => {
+    keepCurrentLine();
+    setPronunciation((p) => !p);
+  };
+  const toggleWriting = () => {
+    keepCurrentLine();
+    setSel(null);
+    setWriting((w) => !w);
+  };
+
+  // 표시나 모드를 바꾼 뒤에도 읽던 소절이 같은 높이에 머물도록 스크롤을 보정합니다.
   useLayoutEffect(() => {
     const a = pendingAnchor.current;
     pendingAnchor.current = null;
@@ -108,18 +107,12 @@ export default function App() {
     if (!zone) return;
     const delta = zone.getBoundingClientRect().top - a.top;
     if (Math.abs(delta) > 0.5) window.scrollBy(0, delta);
-  }, [display]);
-
-  const changeMode = (m: Mode) => {
-    setSel(null);
-    setMode(m);
-  };
+  }, [pronunciation, writing]);
 
   const step = (dir: -1 | 1) => {
     const cur = currentLine();
     if (!cur) return;
     const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 0;
-    // 현재 소절의 윗부분이 이미 가려져 있으면 '이전'은 그 소절의 시작으로 돌아갑니다.
     let target = cur.index + dir;
     if (dir === -1 && cur.top < headerBottom - 4) target = cur.index;
     const el = cur.zones[Math.max(0, Math.min(target, cur.zones.length - 1))];
@@ -127,34 +120,25 @@ export default function App() {
     window.scrollTo({ top, behavior: "smooth" });
   };
 
-  const onWord = useCallback((lineId: string, wordId: string) => {
-    setSel((s) => (s && s.lineId === lineId && s.wordId === wordId ? s : { lineId, wordId }));
-    setGrammarOpen(false);
-  }, []);
-  const onAddStroke = addStroke;
-  const onRemoveStrokes = removeStrokes;
+  const onWord = useCallback((lineId: string, wordId: string) => setSel({ lineId, wordId }), []);
 
   const selection = useMemo(() => {
     if (!sel) return null;
     const line = song.lines.find((l) => l.id === sel.lineId);
-    const word = line?.tokens.filter(isWord).find((w) => w.id === sel.wordId);
-    if (!line || !word) return null;
-    const grammar = (line.grammar ?? []).filter((g) => g.triggers.includes(word.id));
-    const span = new Set<string>(grammarOpen ? grammar.flatMap((g) => g.span ?? g.triggers) : []);
-    return { line, word, grammar, span };
-  }, [sel, song, grammarOpen]);
+    const notes = (line?.grammar ?? []).filter((g) => g.triggers.includes(sel.wordId));
+    if (!line || !notes.length) return null;
+    const span = new Set<string>(notes.flatMap((g) => g.span ?? g.triggers));
+    return { line, wordId: sel.wordId, notes, span };
+  }, [sel, song]);
 
-  const writing = mode === "write";
   return (
     <div className={`app ${writing ? "app--writing" : ""}`}>
       <TopBar
         ref={headerRef}
         song={song}
-        songs={songs}
-        mode={mode}
-        display={display}
-        onMode={changeMode}
-        onDisplay={toggleDisplay}
+        albums={albums}
+        pronunciation={pronunciation}
+        onPronunciation={togglePronunciation}
         onSong={selectSong}
         onImport={() => setImportOpen(true)}
       />
@@ -167,23 +151,38 @@ export default function App() {
             writing={writing}
             tool={tool}
             strokes={ink[line.id] ?? EMPTY}
-            selectedWord={selection?.line.id === line.id ? selection.word.id : undefined}
+            selectedWord={selection?.line.id === line.id ? selection.wordId : undefined}
             highlight={selection?.line.id === line.id ? selection.span : undefined}
             onWord={onWord}
-            onAddStroke={onAddStroke}
-            onRemoveStrokes={onRemoveStrokes}
+            onAddStroke={addStroke}
+            onRemoveStrokes={removeStrokes}
           />
         ))}
         {writing && <p className="sheet__hint">오른쪽 여백이나 소절 사이를 끌면 스크롤됩니다. 가사 위에서는 두 손가락으로도 스크롤할 수 있습니다. 레이저로 쓴 표시는 잠시 뒤 사라지고 저장되지 않습니다.</p>}
       </main>
       {writing && <div className="scroll-handle" aria-hidden="true" />}
       {writing && <WriteBar ref={footerRef} tool={tool} canUndo={canUndo} onTool={setTool} onUndo={undo} onStep={step} />}
+      <button
+        type="button"
+        className="pen-fab"
+        aria-pressed={writing}
+        aria-label={writing ? "필기 끝내기" : "필기하기"}
+        title={writing ? "필기 끝내기" : "필기하기"}
+        onClick={toggleWriting}
+      >
+        {writing ? (
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        ) : (
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8z" /><path d="M13.5 7l3.5 3.5" /></svg>
+        )}
+      </button>
       {importOpen && (
         <ImportDialog
           userSongs={songs.filter((s) => userIds.has(s.id))}
+          albumNames={userAlbumNames}
           onClose={() => setImportOpen(false)}
-          onSave={(source) => {
-            const saved = saveUserSong(source);
+          onSave={(source, album, track) => {
+            const saved = saveUserSong(source, album, track);
             setImportOpen(false);
             selectSong(saved.id);
           }}
@@ -191,13 +190,10 @@ export default function App() {
         />
       )}
       {selection && !writing && (
-        <WordPopover
-          key={`${selection.line.id}/${selection.word.id}`}
-          word={selection.word}
-          grammar={selection.grammar}
-          anchor={() => document.querySelector(`.line[data-line="${selection.line.id}"] [data-word="${selection.word.id}"]`)}
-          grammarOpen={grammarOpen}
-          onToggleGrammar={() => setGrammarOpen((o) => !o)}
+        <GrammarPopover
+          key={`${selection.line.id}/${selection.wordId}`}
+          notes={selection.notes}
+          anchor={() => document.querySelector(`.line[data-line="${selection.line.id}"] [data-word="${selection.wordId}"]`)}
           onClose={() => setSel(null)}
         />
       )}

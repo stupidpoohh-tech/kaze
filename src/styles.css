@@ -55,7 +55,7 @@ button { font: inherit; color: inherit; }
   gap: 8px;
   min-height: 50px;
 }
-.topbar__row--toggles { min-height: 40px; padding-bottom: 8px; gap: 6px; }
+.topbar__row { min-height: 54px; }
 
 .song-picker { position: relative; min-width: 0; flex: 1; }
 .song-picker__button {
@@ -74,6 +74,9 @@ button { font: inherit; color: inherit; }
 .song-picker__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .song-picker__title:lang(ja), .song-picker__button { font-family: var(--font-ko); }
 .song-picker__chev { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.song-menu ul { list-style: none; margin: 0; padding: 0; }
+.song-menu__album + .song-menu__album { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--hair); }
+.song-menu__album-title { margin: 0; padding: 8px 10px 4px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
 .song-menu {
   position: absolute;
   top: calc(100% + 4px);
@@ -104,33 +107,7 @@ button { font: inherit; color: inherit; }
 .song-menu__item:hover { background: var(--paper-2); }
 .song-menu__item[aria-selected="true"] { background: var(--paper-2); }
 .song-menu__no { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
-.song-menu__text { display: flex; flex-direction: column; gap: 2px; }
 .song-menu__title { font-weight: 600; }
-.song-menu__album { font-size: 13px; color: var(--muted); }
-
-.segmented {
-  display: inline-flex;
-  flex: none;
-  padding: 3px;
-  border-radius: 9px;
-  background: var(--paper-2);
-  border: 1px solid var(--hair);
-}
-.segmented__item {
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  font-size: 14px;
-  color: var(--muted);
-  cursor: pointer;
-}
-.segmented__item[aria-checked="true"] {
-  background: #fff;
-  color: var(--text);
-  font-weight: 700;
-  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.15);
-}
 
 /* 켜짐: 옅은 회색 배경·진한 글자·작은 체크 / 꺼짐: 중간 회색 글자. 체크 자리를 늘 비워 두어 너비가 변하지 않습니다. */
 .toggle {
@@ -146,7 +123,8 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
   white-space: nowrap;
 }
-.toggle:first-child { margin-left: -6px; }
+.toggle { flex: none; border: 1px solid var(--hair); padding-right: 12px; }
+.toggle[aria-pressed="true"] { border-color: var(--paper-2); }
 .toggle__check {
   width: 14px;
   height: 14px;
@@ -155,10 +133,10 @@ button { font: inherit; color: inherit; }
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  visibility: hidden;
+  color: #d6d2cc;
 }
 .toggle[aria-pressed="true"] { background: var(--paper-2); color: var(--text); }
-.toggle[aria-pressed="true"] .toggle__check { visibility: visible; }
+.toggle[aria-pressed="true"] .toggle__check { color: var(--text); }
 @media (hover: hover) { .toggle:hover { color: var(--text); } }
 
 /* ───────── 가사 본문 ───────── */
@@ -174,7 +152,7 @@ button { font: inherit; color: inherit; }
 .line__zone {
   position: relative;
   padding: 0;
-  font-size: clamp(24px, 6.6vw, 32px);
+  font-size: clamp(21px, 5.6vw, 27px);
 }
 /* 필기 모드: 한자 위에 읽기를 적고 옆·아래에 따라 쓸 여백. 필기는 단어 기준이라 함께 움직입니다. */
 .app--writing .line__zone { padding: 0.35em 0 0.55em; }
@@ -355,33 +333,8 @@ button { font: inherit; color: inherit; }
 }
 .popover--below::before { top: -6px; border-right: 0; border-bottom: 0; }
 .popover--above::before { bottom: -6px; border-left: 0; border-top: 0; }
-.popover__facts {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 5px 12px;
-  margin: 0;
-  align-items: baseline;
-}
-.popover__facts dt { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.popover__facts dd { margin: 0; font-family: var(--font-jp-small), var(--font-ko); }
-.popover__form { font-size: 20px; font-weight: 500; }
-.popover__meaning { font-weight: 700; color: var(--text); }
-.popover__grammar { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--hair); }
-.grammar-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.grammar-toggle__chev { font-size: 11px; width: 12px; }
-.grammar-note { margin-top: 6px; }
-.grammar-note + .grammar-note { margin-top: 10px; }
+.grammar-note { margin: 0; }
+.grammar-note + .grammar-note { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hair); }
 .grammar-note__target { margin: 0; font-family: var(--font-jp-small), var(--font-ko); font-weight: 500; font-size: 14px; }
 .grammar-note__text { margin: 2px 0 0; font-size: 14px; line-height: 1.55; color: #3b3731; }
 
@@ -452,3 +405,39 @@ button { font: inherit; color: inherit; }
 .btn--primary:disabled { opacity: 0.4; cursor: default; }
 .btn--small { padding: 4px 10px; font-size: 13px; }
 .grammar-note__title { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: var(--text); }
+
+/* ───────── 필기 버튼 ───────── */
+.pen-fab {
+  position: fixed;
+  z-index: 25;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 6px 18px rgba(29, 27, 24, 0.14);
+  cursor: pointer;
+}
+.pen-fab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* 필기 중: 하단 도구 막대 위에 떠 있고, 누르면 필기를 끝냅니다. */
+.pen-fab[aria-pressed="true"] {
+  bottom: calc(var(--footer-h) + 12px);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+@media (min-width: 720px) {
+  .pen-fab[aria-pressed="true"] { bottom: calc(var(--footer-h) + 28px); }
+}
+
+/* ───────── 가져오기: 앨범·트랙 ───────── */
+.dialog__meta { display: flex; gap: 8px; margin-top: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); width: 72px; }
+.field--grow { flex: 1; width: auto; }
+.field input { padding: 8px 10px; border: 1px solid var(--hair); border-radius: 8px; font: inherit; font-size: 15px; color: var(--text); }
+.dialog__hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }

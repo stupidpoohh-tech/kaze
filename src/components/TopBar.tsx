@@ -1,28 +1,18 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
-import type { Song } from "../content/types";
-import type { Display } from "./LyricLine";
-
-export type Mode = "read" | "write";
+import type { Album, Song } from "../content/types";
 
 interface Props {
   song: Song;
-  songs: Song[];
-  mode: Mode;
-  display: Display;
-  onMode: (m: Mode) => void;
-  onDisplay: (key: keyof Display) => void;
+  albums: Album[];
+  pronunciation: boolean;
+  onPronunciation: () => void;
   onSong: (id: string) => void;
   onImport: () => void;
 }
 
-const TOGGLES: { key: keyof Display; label: string }[] = [
-  { key: "furigana", label: "히라가나" },
-  { key: "pronunciation", label: "한글 발음" },
-  { key: "translation", label: "번역" },
-];
-
+/** 상단: 왼쪽 곡 제목(누르면 앨범 > 곡 목록), 오른쪽 한글 발음 켜기/끄기. */
 export const TopBar = forwardRef<HTMLElement, Props>(function TopBar(
-  { song, songs, mode, display, onMode, onDisplay, onSong, onImport },
+  { song, albums, pronunciation, onPronunciation, onSong, onImport },
   ref,
 ) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -57,70 +47,48 @@ export const TopBar = forwardRef<HTMLElement, Props>(function TopBar(
             <svg className="song-picker__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
           </button>
           {menuOpen && (
-            <ul className="song-menu" role="listbox" aria-label="곡 목록">
-              {songs.map((s, i) => (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={s.id === song.id}
-                    className="song-menu__item"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onSong(s.id);
-                    }}
-                  >
-                    <span className="song-menu__no">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="song-menu__text">
-                      <span className="song-menu__title">{s.title}</span>
-                      {s.album && <span className="song-menu__album">{s.album}</span>}
-                    </span>
-                  </button>
-                </li>
+            <div className="song-menu" role="listbox" aria-label="곡 목록">
+              {albums.map((album) => (
+                <section className="song-menu__album" key={album.id} aria-label={album.title}>
+                  <h3 className="song-menu__album-title">{album.title}</h3>
+                  <ul>
+                    {album.songs.map((s, i) => (
+                      <li key={s.id}>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={s.id === song.id}
+                          className="song-menu__item"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            onSong(s.id);
+                          }}
+                        >
+                          <span className="song-menu__no">{String(s.track ?? i + 1).padStart(2, "0")}</span>
+                          <span className="song-menu__title">{s.title}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-              <li>
-                <button
-                  type="button"
-                  className="song-menu__import"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onImport();
-                  }}
-                >
-                  ＋ 가사 자료 가져오기
-                </button>
-              </li>
-            </ul>
+              <button
+                type="button"
+                className="song-menu__import"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onImport();
+                }}
+              >
+                ＋ 가사 자료 가져오기
+              </button>
+            </div>
           )}
         </div>
-        <div className="segmented" role="radiogroup" aria-label="모드">
-          {(["read", "write"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="radio"
-              aria-checked={mode === m}
-              className="segmented__item"
-              onClick={() => onMode(m)}
-            >
-              {m === "read" ? "읽기" : "필기"}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="topbar__row topbar__row--toggles" role="group" aria-label="표시 옵션">
-        {TOGGLES.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            className="toggle"
-            aria-pressed={display[t.key]}
-            onClick={() => onDisplay(t.key)}
-          >
-            <svg className="toggle__check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
-            {t.label}
-          </button>
-        ))}
+        <button type="button" className="toggle" aria-pressed={pronunciation} onClick={onPronunciation}>
+          <svg className="toggle__check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+          한글 발음
+        </button>
       </div>
     </header>
   );

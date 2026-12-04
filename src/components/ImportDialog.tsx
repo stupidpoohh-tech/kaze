@@ -1,17 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { importMarkdown } from "../content/importMarkdown";
+import { importMarkdown, metaOf } from "../content/importMarkdown";
 import type { Song } from "../content/types";
 
 interface Props {
   userSongs: Song[];
-  onSave: (source: string) => void;
+  albumNames: string[];
+  onSave: (source: string, album?: string, track?: number) => void;
   onDelete: (id: string) => void;
   onClose: () => void;
 }
 
 /** 학습 자료(마크다운 표)를 붙여 넣거나 파일로 불러와 곡으로 저장합니다. */
-export function ImportDialog({ userSongs, onSave, onDelete, onClose }: Props) {
+export function ImportDialog({ userSongs, albumNames, onSave, onDelete, onClose }: Props) {
   const [source, setSource] = useState("");
+  const [album, setAlbum] = useState("");
+  const [track, setTrack] = useState("");
+  // 자료 안에 "앨범: …", "트랙: n" 줄이 있으면 미리 채웁니다.
+  useEffect(() => {
+    const m = metaOf(source);
+    if (m.album) setAlbum(m.album);
+    if (m.track) setTrack(String(m.track));
+  }, [source]);
   const fileRef = useRef<HTMLInputElement>(null);
   const result = useMemo(() => {
     if (!source.trim()) return null;
@@ -70,6 +79,24 @@ export function ImportDialog({ userSongs, onSave, onDelete, onClose }: Props) {
           {source && <button type="button" className="btn" onClick={() => setSource("")}>지우기</button>}
         </div>
 
+        <div className="dialog__meta">
+          <label className="field field--grow">
+            <span>앨범</span>
+            <input
+              list="album-names"
+              value={album}
+              onChange={(e) => setAlbum(e.target.value)}
+              placeholder="예: 1집 · 앨범명"
+            />
+            <datalist id="album-names">{albumNames.map((a) => <option key={a} value={a} />)}</datalist>
+          </label>
+          <label className="field">
+            <span>트랙</span>
+            <input inputMode="numeric" value={track} onChange={(e) => setTrack(e.target.value.replace(/\D/g, ""))} placeholder="1" />
+          </label>
+        </div>
+        <p className="dialog__hint">앨범 이름을 "1집", "2집"처럼 숫자로 시작하면 그 순서로 정렬됩니다.</p>
+
         {result && "error" in result && <p className="dialog__warn">해석하지 못했습니다: {result.error}</p>}
         {result && !("error" in result) && (
           <div className="dialog__preview" aria-live="polite">
@@ -85,7 +112,7 @@ export function ImportDialog({ userSongs, onSave, onDelete, onClose }: Props) {
           </div>
         )}
         <div className="dialog__actions">
-          <button type="button" className="btn btn--primary" disabled={!ok} onClick={() => ok && onSave(source)}>
+          <button type="button" className="btn btn--primary" disabled={!ok} onClick={() => ok && onSave(source, album, track ? parseInt(track, 10) : undefined)}>
             {exists ? "덮어쓰고 열기 (필기 유지)" : "저장하고 열기"}
           </button>
         </div>
@@ -96,7 +123,7 @@ export function ImportDialog({ userSongs, onSave, onDelete, onClose }: Props) {
             <ul>
               {userSongs.map((s) => (
                 <li key={s.id}>
-                  <span>{s.title} · 소절 {s.lines.length}</span>
+                  <span>{s.album ? `${s.album} › ` : ""}{s.title}</span>
                   <button
                     type="button"
                     className="btn btn--small"

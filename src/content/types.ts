@@ -5,12 +5,25 @@
  * 데이터 파일을 하나 만들고 src/content/index.ts 목록에 등록하면 됩니다.
  */
 
+/** 앨범(예: 1집). 곡 선택 목록은 앨범 > 곡 순서로 보여 줍니다. */
+export interface Album {
+  /** 고정 ID. */
+  id: string;
+  /** 표시 이름(예: "1집 · 앨범명"). */
+  title: string;
+  /** 트랙 순서대로 나열한 곡. */
+  songs: Song[];
+}
+
 /** 곡 하나. */
 export interface Song {
   /** 고정 ID. URL(#/songs/<id>)과 필기 저장 키에 쓰이므로 한 번 정하면 바꾸지 않습니다. */
   id: string;
   title: string;
+  /** 앨범 이름. 코드에 등록하는 곡은 Album.songs에 넣으면 자동으로 채워집니다. */
   album?: string;
+  /** 앨범 안 트랙 번호(선택). */
+  track?: number;
   /** 곡 순서대로 나열한 소절. 반복되는 후렴도 등장할 때마다 별도 소절로 넣습니다. */
   lines: Line[];
 }

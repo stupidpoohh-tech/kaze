@@ -87,9 +87,10 @@ export const LyricLine = memo(function LyricLine({
                     </span>
                   );
                 if (!isWord(t)) return <span key={`p${i}`} className="punct">{t.punct}</span>;
+                const clickable = grammarWords.has(t.id);
                 const cls = [
                   "word",
-                  grammarWords.has(t.id) ? "word--grammar" : "",
+                  clickable ? "word--grammar" : "",
                   selectedWord === t.id ? "word--selected" : "",
                   highlight?.has(t.id) ? "word--span" : "",
                 ].join(" ");
@@ -99,16 +100,20 @@ export const LyricLine = memo(function LyricLine({
                     className={cls}
                     data-word={t.id}
                     data-anchor={t.id}
-                    role="button"
-                    tabIndex={writing ? -1 : 0}
-                    aria-label={surface(t.form)}
-                    onClick={() => !writing && onWord(line.id, t.id)}
-                    onKeyDown={(e) => {
-                      if (!writing && (e.key === "Enter" || e.key === " ")) {
-                        e.preventDefault();
-                        onWord(line.id, t.id);
-                      }
-                    }}
+                    {...(clickable
+                      ? {
+                          role: "button",
+                          tabIndex: writing ? -1 : 0,
+                          "aria-label": `${surface(t.form)} 문법 설명`,
+                          onClick: () => !writing && onWord(line.id, t.id),
+                          onKeyDown: (e: React.KeyboardEvent) => {
+                            if (!writing && (e.key === "Enter" || e.key === " ")) {
+                              e.preventDefault();
+                              onWord(line.id, t.id);
+                            }
+                          },
+                        }
+                      : {})}
                   >
                     <WordText form={t.form} />
                   </span>

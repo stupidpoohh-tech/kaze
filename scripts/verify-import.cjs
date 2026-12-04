@@ -26,6 +26,8 @@ const check = (n, ok, info = '') => { total++; if (!ok) fails++; console.log(`${
   const preview = await page.locator('.dialog__preview').innerText();
   check('미리 보기 요약', preview.includes('読みの練習') && preview.includes('소절 5'), JSON.stringify(preview));
   check('경고 표시', preview.includes('확인할 점'));
+  await page.locator('.dialog__meta input').first().fill('1집 · 시험 앨범');
+  await page.locator('.dialog__meta input').nth(1).fill('2');
   await page.screenshot({ path: `${OUT}/20-import-dialog.png` });
   await page.getByRole('button', { name: '저장하고 열기' }).click();
   check('저장 후 곡 열림', (await page.locator('.song-picker__title').textContent()) === '読みの練習');
@@ -34,22 +36,18 @@ const check = (n, ok, info = '') => { total++; if (!ok) fails++; console.log(`${
   const l2 = page.locator('.line[data-line="l02"]');
   const plain = await l2.locator('.jp').evaluate((el) => { const c = el.cloneNode(true); c.querySelectorAll('rt').forEach((r) => r.remove()); return c.textContent; });
   check('원문 보존', plain === '昨日もらった手紙を電車の中でもう一度読んだ', plain);
-  await page.getByRole('button', { name: '히라가나', exact: true }).click();
   const rts = await l2.locator('rt').allTextContents();
   check('줄 전체 후리가나', rts.includes('きのう') && rts.includes('よ'), rts.join(','));
   await l2.locator('[data-word]', { hasText: '読' }).click();
-  const pop = await page.locator('.popover').innerText();
-  check('読んだ 팝오버', pop.includes('よんだ') && pop.includes('読む') && pop.includes('읽었다'), JSON.stringify(pop));
-  await page.keyboard.press('Escape');
+  check('문법 없는 단어는 안 열림', (await page.locator('.popover').count()) === 0);
   await l2.locator('[data-word]', { hasText: '電' }).click();
-  await page.getByRole('button', { name: '문법 보기' }).click();
   const g = await page.locator('.popover').innerText();
   check('문법 제목·설명', g.includes('で는 동작의 장소') && g.includes('~에서'), JSON.stringify(g));
   await page.screenshot({ path: `${OUT}/21-import-grammar.png` });
   await page.keyboard.press('Escape');
 
   // 필기: 단어가 없는 줄(04)에도 쓸 수 있고, 반복 줄 05는 01과 따로 저장
-  await page.getByRole('radio', { name: '필기' }).click();
+  await page.locator('.pen-fab').click();
   const draw = async (b) => {
     await page.mouse.move(b.x, b.y + b.height / 2); await page.mouse.down();
     for (let i = 1; i <= 10; i++) await page.mouse.move(b.x + (b.width * i) / 10, b.y + b.height / 2 + (i % 2) * 4);
@@ -65,7 +63,10 @@ const check = (n, ok, info = '') => { total++; if (!ok) fails++; console.log(`${
     (await page.locator('.line[data-line="l04"] .ink path[data-stroke]').count()) === 1);
   // 샘플 곡과 왕복
   await page.locator('.song-picker__button').click();
-  check('곡 목록 2곡', (await page.locator('.song-menu__item').count()) === 2);
+  const titles = await page.locator('.song-menu__album-title').allTextContents();
+  check('곡 목록: 앨범 > 곡', titles.join('|') === '1집 · 시험 앨범|샘플' && (await page.locator('.song-menu__item').count()) === 2, titles.join('|'));
+  check('트랙 번호 표시', (await page.locator('.song-menu__album').first().locator('.song-menu__no').textContent()) === '02');
+  await page.screenshot({ path: `${OUT}/22-album-menu.png` });
   await page.locator('.song-menu__item', { hasText: '읽기 연습용 샘플' }).click();
   await page.locator('.song-picker__button').click();
   await page.locator('.song-menu__item', { hasText: '読みの練習' }).click();
