@@ -1,3 +1,4 @@
+import { shinunoga } from "./songs/shinunoga";
 import { premaSongs } from "./songs/prema";
 import type { Album, Song } from "./types";
 import { matsuri } from "./songs/matsuri";
@@ -26,7 +27,7 @@ export const albums: Album[] = [
       todo("hehn-05", "罪の香り"),
       todo("hehn-06", "調子のっちゃって"),
       todo("hehn-07", "特にない"),
-      todo("hehn-08", "死ぬのがいいわ"),
+      shinunoga,
       todo("hehn-09", "風よ"),
       todo("hehn-10", "さよならべいべ"),
       todo("hehn-11", "帰ろう"),
