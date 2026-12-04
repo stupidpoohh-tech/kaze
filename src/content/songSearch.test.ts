@@ -13,7 +13,9 @@ describe("song discovery", () => {
   it("searches across albums, with accents, Korean aliases and readiness filtering", () => {
     expect(songResults(albums, "love-all-serve-all", "hachiko", true).map(r=>r.song.id)).toEqual(["prema-03"]);
     expect(songResults(albums, "prema", "키라리", true).map(r=>r.song.id)).toEqual(["kirari"]);
-    expect(songResults(albums, "help-ever-hurt-never", "", true)).toHaveLength(0);
+    expect(songResults(albums, "help-ever-hurt-never", "", true).map(r=>r.song.id)).toEqual(["hehn-08"]);
+    expect(songResults(albums, "prema", "시누노가 이이와", true).map(r=>r.song.id)).toEqual(["hehn-08"]);
+    expect(songResults(albums, "pre-prema", "", true)).toHaveLength(0);
     expect(songResults(albums, "help-ever-hurt-never", "", false)).toHaveLength(11);
     expect(songResults(albums, "prema", "zzzz-unmatched", false)).toHaveLength(0);
   });
