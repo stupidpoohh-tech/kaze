@@ -1,0 +1,11 @@
+/* Section labels sit outside .line__zone so existing ink stays anchored. */
+.song-section-title {
+  margin: 64px 0 24px;
+  color: var(--muted);
+  font-family: var(--font-ko);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+.song-section-title:first-child { margin-top: 12px; }

@@ -1,4 +1,5 @@
 import type { Album, Song } from "./types";
+import { matsuri } from "./songs/matsuri";
 import { kirari } from "./songs/kirari";
 import { sampleReading } from "./songs/sample-reading";
 
@@ -35,7 +36,7 @@ export const albums: Album[] = [
     title: "2집 · LOVE ALL SERVE ALL",
     songs: [
       kirari,
-      todo("lasa-02", "まつり"),
+      matsuri,
       todo("lasa-03", "へでもねーよ"),
       todo("lasa-04", "やば。"),
       todo("lasa-05", "燃えよ"),

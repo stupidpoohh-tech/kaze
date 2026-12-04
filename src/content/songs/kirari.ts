@@ -1968,5 +1968,12 @@ const verses: Song["lines"] = [
 export const kirari: Song = {
   id: "kirari",
   title: "きらり",
+  sections: [
+    { startLineId: "l01", title: "도입부 · 01–08" },
+    { startLineId: "l09", title: "첫 번째 후렴 · 09–15" },
+    { startLineId: "l16", title: "2절 · 16–23" },
+    { startLineId: "l24", title: "후반부 · 24–30" },
+    { startLineId: "l31", title: "마지막 후렴 · 31–37" },
+  ],
   lines: [...verses, ...verses.slice(8, 15).map((line, i) => ({ ...structuredClone(line), id: `l${31 + i}` }))],
 };

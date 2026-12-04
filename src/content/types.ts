@@ -26,6 +26,8 @@ export interface Song {
   track?: number;
   /** 곡 순서대로 나열한 소절. 반복되는 후렴도 등장할 때마다 별도 소절로 넣습니다. */
   lines: Line[];
+  /** Section labels appear outside the lyric/ink regions; line identities stay unchanged. */
+  sections?: { startLineId: string; title: string }[];
 }
 
 /** 소절(가사 한 줄). */

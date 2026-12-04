@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import "./components/SongSections.css";
 import { ImportDialog } from "./components/ImportDialog";
 import { deleteUserSong, saveUserSong, useLibrary } from "./content/userSongs";
 import { LyricLine } from "./components/LyricLine";
@@ -145,8 +146,11 @@ export default function App() {
       />
       <main className="sheet" aria-label={`${song.title} 가사`}>
         {song.lines.map((line) => (
+          <Fragment key={`${song.id}/${line.id}`}>
+            {song.sections?.filter((section) => section.startLineId === line.id).map((section) => (
+              <h2 className="song-section-title" key={section.startLineId}>{section.title}</h2>
+            ))}
           <LyricLine
-            key={`${song.id}/${line.id}`}
             line={line}
             display={display}
             writing={writing}
@@ -158,6 +162,7 @@ export default function App() {
             onAddStroke={addStroke}
             onRemoveStrokes={removeStrokes}
           />
+          </Fragment>
         ))}
         {song.lines.length === 0 && (
           <div className="empty">
