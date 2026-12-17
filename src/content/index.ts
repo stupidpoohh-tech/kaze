@@ -1,3 +1,9 @@
+import { tabiji } from "./songs/tabiji";
+import { seishunbyou } from "./songs/seishunbyou";
+import { soredewa } from "./songs/soredewa";
+import { lonelyrhapsody } from "./songs/lonelyrhapsody";
+import { damn } from "./songs/damn";
+import { garden } from "./songs/garden";
 import { moeyo } from "./songs/moeyo";
 import { yaba } from "./songs/yaba";
 import { hedemoneeyo } from "./songs/hedemoneeyo";
@@ -54,12 +60,12 @@ export const albums: Album[] = [
       hedemoneeyo,
       yaba,
       moeyo,
-      todo("lasa-06", "ガーデン"),
-      todo("lasa-07", "damn"),
-      todo("lasa-08", "ロンリーラプソディ"),
-      todo("lasa-09", "それでは、"),
-      todo("lasa-10", "青春病"),
-      todo("lasa-11", "旅路"),
+      garden,
+      damn,
+      lonelyrhapsody,
+      soredewa,
+      seishunbyou,
+      tabiji,
     ],
   },
   {
