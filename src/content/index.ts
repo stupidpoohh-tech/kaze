@@ -1,3 +1,8 @@
+import { moeyo } from "./songs/moeyo";
+import { yaba } from "./songs/yaba";
+import { hedemoneeyo } from "./songs/hedemoneeyo";
+import { kaerou } from "./songs/kaerou";
+import { sayonarabebe } from "./songs/sayonarabebe";
 import { kazeyo } from "./songs/kazeyo";
 import { tokuninai } from "./songs/tokuninai";
 import { choushi } from "./songs/choushi";
@@ -36,8 +41,8 @@ export const albums: Album[] = [
       tokuninai,
       shinunoga,
       kazeyo,
-      todo("hehn-10", "さよならべいべ"),
-      todo("hehn-11", "帰ろう"),
+      sayonarabebe,
+      kaerou,
     ],
   },
   {
@@ -46,9 +51,9 @@ export const albums: Album[] = [
     songs: [
       kirari,
       matsuri,
-      todo("lasa-03", "へでもねーよ"),
-      todo("lasa-04", "やば。"),
-      todo("lasa-05", "燃えよ"),
+      hedemoneeyo,
+      yaba,
+      moeyo,
       todo("lasa-06", "ガーデン"),
       todo("lasa-07", "damn"),
       todo("lasa-08", "ロンリーラプソディ"),
