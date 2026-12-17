@@ -1,3 +1,4 @@
+import { kiriganai } from "./songs/kiriganai";
 import { yasashisa } from "./songs/yasashisa";
 import { moehwa } from "./songs/moehwa";
 import { nannan } from "./songs/nannan";
@@ -25,7 +26,7 @@ export const albums: Album[] = [
       nannan,
       moehwa,
       yasashisa,
-      todo("hehn-04", "キリがないから"),
+      kiriganai,
       todo("hehn-05", "罪の香り"),
       todo("hehn-06", "調子のっちゃって"),
       todo("hehn-07", "特にない"),
