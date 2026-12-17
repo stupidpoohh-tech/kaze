@@ -1,3 +1,7 @@
+import { grace } from "./songs/grace";
+import { feelinGood } from "./songs/feelinGood";
+import { workinHard } from "./songs/workinHard";
+import { itsAlright } from "./songs/itsAlright";
 import { tabiji } from "./songs/tabiji";
 import { seishunbyou } from "./songs/seishunbyou";
 import { soredewa } from "./songs/soredewa";
@@ -77,10 +81,10 @@ export const albums: Album[] = [
     id: "pre-prema",
     title: "Pre: Prema",
     songs: [
-      todo("pre-prema-01", "grace"),
-      todo("pre-prema-02", "Feelin' Go(o)d"),
-      todo("pre-prema-03", "Workin' Hard"),
-      todo("pre-prema-04", "It's Alright"),
+      grace,
+      feelinGood,
+      workinHard,
+      itsAlright,
       todo("pre-prema-05", "花"),
       todo("pre-prema-06", "満ちてゆく"),
       todo("pre-prema-07", "真っ白"),
@@ -90,12 +94,12 @@ export const albums: Album[] = [
     id: "single",
     title: "싱글",
     songs: [
-      todo("single-01", "grace"),
+      { ...grace, id: "single-01" },
       todo("single-02", "golden hour"),
-      todo("single-03", "Workin' Hard"),
+      { ...workinHard, id: "single-03" },
       todo("single-04", "花"),
       todo("single-05", "満ちてゆく"),
-      todo("single-06", "Feelin' Go(o)d"),
+      { ...feelinGood, id: "single-06" },
       todo("single-07", "真っ白"),
       todo("single-08", "My Place"),
       todo("single-09", "Comets + Gold"),
