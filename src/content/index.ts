@@ -1,3 +1,7 @@
+import { kazeyo } from "./songs/kazeyo";
+import { tokuninai } from "./songs/tokuninai";
+import { choushi } from "./songs/choushi";
+import { tsuminokaori } from "./songs/tsuminokaori";
 import { kiriganai } from "./songs/kiriganai";
 import { yasashisa } from "./songs/yasashisa";
 import { moehwa } from "./songs/moehwa";
@@ -27,11 +31,11 @@ export const albums: Album[] = [
       moehwa,
       yasashisa,
       kiriganai,
-      todo("hehn-05", "罪の香り"),
-      todo("hehn-06", "調子のっちゃって"),
-      todo("hehn-07", "特にない"),
+      tsuminokaori,
+      choushi,
+      tokuninai,
       shinunoga,
-      todo("hehn-09", "風よ"),
+      kazeyo,
       todo("hehn-10", "さよならべいべ"),
       todo("hehn-11", "帰ろう"),
     ],
